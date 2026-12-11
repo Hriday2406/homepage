@@ -11,7 +11,7 @@ npm run build      # production build
 npm run lint && npm run typecheck
 ```
 
-The contributions grid in About needs `GITHUB_TOKEN` (a fine-grained token with no permissions is enough). Without it the grid is left out and everything else works. To see it locally, put `GITHUB_TOKEN=...` in a `.env` file at the root (git ignores it), or run `GITHUB_TOKEN=$(gh auth token) npm run dev`.
+The contributions grid in About reads `GITHUB_TOKEN` from a `.env` file at the root (git ignores it). Without it the grid shows GitLab only. See [Contributions grid](#contributions-grid).
 
 ## Where things live
 
@@ -40,6 +40,14 @@ The contributions grid in About needs `GITHUB_TOKEN` (a fine-grained token with 
 ### Theme
 
 Dark is the default. Visitors can switch with the sun/moon button; the choice is remembered. Colours for each theme are CSS variables at the top of `globals.css`.
+
+### Contributions grid
+
+The grid adds up the accounts in `site.about.contributions.accounts`, day by day, on the server. The page is rebuilt at most once a day to keep it current. If one source fails, the grid shows the others; if nothing loads, it's left out (or, during the daily rebuild, yesterday's page stays up).
+
+- **GitHub** needs `GITHUB_TOKEN`: a fine-grained token on Hriday2406 with public repositories (read-only) and no permissions. It only signs the request in; the calendars are public profile data. Set it in Vercel → Project → Settings → Environment Variables for Production and Preview, and in `.env` locally. Renew it before it expires.
+- **GitLab** needs nothing. It reads the profile's public calendar.
+- The work accounts only count private work while their profiles share it as anonymous counts: "Private contributions" on in Hriday24's GitHub profile settings, and "Include private contributions on my profile" on in hridayidigizen's GitLab preferences. Turn either off and that account's private work drops out of the grid.
 
 ### Motion
 
