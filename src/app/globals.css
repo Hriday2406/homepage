@@ -307,14 +307,15 @@
   animation: spin 18s linear infinite;
 }
 
-/* The ticker, before Motion takes it over (it renders three copies) */
+/* The ticker's bands, before Motion takes them over (each renders three copies) */
 @keyframes marquee {
   to {
     transform: translateX(calc(-100% / 3));
   }
 }
 .marquee {
-  animation: marquee 40s linear infinite;
+  /* Set per band (work.tsx), so a longer band doesn't run faster */
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
 }
 
 /* The "now" dot on the timeline */

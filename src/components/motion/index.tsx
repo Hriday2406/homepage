@@ -19,7 +19,7 @@ import { marquee } from "./marquee";
  * - data-curve   : a section's bulging bottom edge flattens as you scroll
  * - data-count   : a number counts up
  * - data-tl-*    : timeline entries (card, connector, dot, year)
- * - data-marquee : the keyword ticker's speed and direction
+ * - data-marquee : the ticker bands' speed and direction ("-1" runs against the scroll)
  * - data-magnetic: leans towards the pointer
  * - .btn-fill    : colour floods in from where the pointer entered
  * - data-hero    : the hero (pinning, spotlight, name effects)

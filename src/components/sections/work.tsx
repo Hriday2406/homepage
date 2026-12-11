@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { site, workTotal } from "@/content/site";
+import { stack } from "@/content/stack";
 import { Rich } from "@/lib/rich";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -8,10 +10,10 @@ export function Work() {
   const stats = [...work.stats, { value: String(workTotal), label: work.totalLabel }];
 
   return (
-    <section id="work" className="relative border-b border-ln bg-pg">
+    <section id="work" className="relative bg-pg">
       {/* Carries the timeline's line on into this section */}
       <span aria-hidden="true" data-draw className="absolute top-0 left-9 h-24 w-px bg-ac lg:left-1/2 lg:h-[104px]" />
-      <div className="relative mx-auto max-w-[1280px] px-5 pt-[clamp(120px,12vw,180px)] pb-[clamp(72px,9vw,140px)] sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1280px] px-5 pt-[clamp(120px,12vw,180px)] pb-[clamp(56px,6vw,96px)] sm:px-8 lg:px-12">
         <p data-reveal className="eyebrow mb-5 text-center text-act">
           {work.label}
         </p>
@@ -72,22 +74,103 @@ export function Work() {
   );
 }
 
-/** Three identical copies, so the loop never shows a gap on wide screens. CSS runs it; Motion changes its speed and direction. */
+// Seconds for one item to scroll past at normal speed, so a band with more in it isn't faster.
+// Icons are narrower than the phrases, so they get less time each.
+const WORD_SECONDS = 5.5;
+const ICON_SECONDS = 2;
+const duration = (seconds: number) => ({ "--marquee-duration": `${seconds}s` }) as CSSProperties;
+
+/** Each band renders three identical copies, so the loop never shows a gap on wide screens. */
+const copies = [0, 1, 2];
+
+/**
+ * Two bands crossing in an X: what I've built on top, the stack as icons underneath, running
+ * the other way. CSS runs them; Motion changes their speed and direction. Each band is wider
+ * than the screen, so its ends never show once it's tilted. Hovering a band slows it to a
+ * stop, and hovering an icon shows its name (on touch screens the names always show).
+ *
+ * --rise is how far each band's ends rise and fall from the middle; the tilt is the angle
+ * that gives that over the band's half-width (60vw). It grows with the screen, so the X keeps
+ * its shape: about 6° on a laptop or wider, up to 8° at 768px, where the 64px floor takes
+ * over. Below 768px a cross would need too steep an angle to show the lower band, so the two
+ * stack as parallel strips instead. The padding leaves room for the tilted ends, and the
+ * background hides the pinned hero beneath.
+ */
+const tilt = "md:rotate-[atan2(var(--rise),60vw)]";
+const tiltBack = "md:-rotate-[atan2(var(--rise),60vw)]";
+
 export function Ticker() {
-  const items = site.ticker;
   return (
-    <div aria-hidden="true" className="relative z-10 overflow-hidden bg-tkbg py-[22px] text-tktx select-none">
-      <div data-marquee className="marquee flex w-max whitespace-nowrap text-[clamp(24px,2.6vw,36px)] font-medium tracking-[-0.02em] will-change-transform">
-        {[0, 1, 2].map((copy) => (
-          <span key={copy} className="flex items-center">
-            {items.map((t) => (
-              <span key={t} className="flex items-center">
-                <span className="px-6">{t}</span>
-                <span className="accent-serif text-acd">✦</span>
+    // The quote sits above the X, between the two arms rising towards it at the sides. The
+    // setup line is quieter so the point lands on the second; both light up word by word.
+    <div className="relative z-10 bg-pg">
+      <div className="mx-auto max-w-[1280px] px-5 text-center sm:px-8 lg:px-12">
+        <p data-reveal className="eyebrow mb-5 text-act">
+          {site.quote.label}
+        </p>
+        <p data-words className="text-[clamp(28px,3.4vw,56px)] leading-[1.1] tracking-[-0.035em]">
+          <span className="block font-medium text-mu">{site.quote.setup}</span>
+          <span className="block font-semibold text-ink">
+            <Rich text={site.quote.point} />
+          </span>
+        </p>
+      </div>
+      <div className="grid overflow-hidden py-8 select-none [--rise:clamp(64px,6vw,130px)] md:py-[calc(var(--rise)*0.85)]">
+        <ul className="sr-only" aria-label="Stack">
+          {stack.map((s) => (
+            <li key={s.name}>{s.name}</li>
+          ))}
+        </ul>
+
+        {/* Each icon's outline once, which the three copies below reuse, rather than three times over */}
+        <svg aria-hidden="true" className="absolute size-0">
+          {stack.map(({ icon }) => (
+            <symbol key={icon.slug} id={`stack-${icon.slug}`} viewBox="0 0 24 24">
+              <path d={icon.path} />
+            </symbol>
+          ))}
+        </svg>
+
+        <div aria-hidden="true" className={`-mx-[10%] -rotate-2 self-center overflow-hidden bg-ac text-on md:[grid-area:1/1] ${tilt}`}>
+          <div data-marquee="-1" className="marquee flex w-max will-change-transform" style={duration(stack.length * ICON_SECONDS)}>
+            {copies.map((copy) => (
+              <span key={copy} className="flex">
+                {stack.map(({ name, icon }) => (
+                  <span key={name} className="group relative flex h-[72px] w-24 items-center justify-center sm:h-[88px] sm:w-28">
+                    <svg className="size-7 fill-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2.5 sm:size-8 [@media(hover:none)]:-translate-y-2.5">
+                      <use href={`#stack-${icon.slug}`} />
+                    </svg>
+                    <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.12em] whitespace-nowrap uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:bottom-3 sm:text-[11px] [@media(hover:none)]:opacity-100">
+                      {name}
+                    </span>
+                  </span>
+                ))}
               </span>
             ))}
-          </span>
-        ))}
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className={`-mx-[10%] -rotate-2 self-center overflow-hidden bg-tkbg py-[22px] text-tktx shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)] md:[grid-area:1/1] ${tiltBack}`}
+        >
+          <div
+            data-marquee
+            className="marquee flex w-max whitespace-nowrap text-[clamp(24px,2.6vw,36px)] font-medium tracking-[-0.02em] will-change-transform"
+            style={duration(site.ticker.length * WORD_SECONDS)}
+          >
+            {copies.map((copy) => (
+              <span key={copy} className="flex items-center">
+                {site.ticker.map((t) => (
+                  <span key={t} className="flex items-center">
+                    <span className="px-6">{t}</span>
+                    <span className="accent-serif text-acd">✦</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

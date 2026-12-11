@@ -198,13 +198,29 @@ export const site = {
     ] satisfies WorkArea[],
   },
 
+  // Above the X: a quiet setup line, then the point. *Asterisks* set a word in the italic serif accent.
+  quote: {
+    label: "On learning",
+    setup: "Languages can be learned.",
+    point: "Concepts have to be *developed.*",
+  },
+
+  // What I've built, on the ticker's text band. The stack band's icons are in stack.ts.
   ticker: [
     "RAG pipelines",
+    "Mall AI concierge",
     "WhatsApp Business Platform",
+    "Multilingual answers",
     "OTA updates",
     "iOS + Android",
+    "Brand name matching",
     "Video streaming",
+    "Push notifications",
     "Demand analytics",
+    "SEO pre-rendering",
+    "No-code site builder",
+    "Meta Tech Provider",
+    "AI-assisted development",
     "Team leadership",
   ],
 
