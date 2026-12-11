@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light (cream) theme */
+:root {
+  --pg: #f3eee5;
+  --ink: #0e0d0b;
+  --tx: #1a1816;
+  --tx2: #3d3830;
+  --mu: #5f584e;
+  --mu2: #6b6358;
+  --ar: #8a8274;
+  --ln: #d6cfc3;
+  --chip: #c9c1b4;
+  --ol: #a59d90;
+  --nav: #efe9df;
+  --navb: rgba(17, 16, 14, 0.06);
+  --ph: #e4dccf;
+  --phb: #d0c7b8;
+  --grid: rgba(17, 16, 14, 0.045);
+  --glow: rgba(255, 120, 80, 0.1);
+  --dk: #151412;
+  --tkbg: #11100e;
+  --tktx: #ede7dc;
+  --act: #b8300f;
+  --grain-opacity: 0.12;
+  --grain-blend: multiply;
+}
+
+/* Dark theme (default) */
+.dark {
+  --pg: #12110f;
+  --ink: #f1ebe0;
+  --tx: #e6dfd3;
+  --tx2: #c9c1b4;
+  --mu: #a59d90;
+  --mu2: #9a9286;
+  --ar: #7f786c;
+  --ln: #2c2925;
+  --chip: #3a3631;
+  --ol: #5a544b;
+  --nav: #1c1a17;
+  --navb: rgba(237, 231, 220, 0.08);
+  --ph: #2a2723;
+  --phb: #3a3631;
+  --grid: rgba(237, 231, 220, 0.045);
+  --glow: rgba(255, 107, 79, 0.1);
+  --dk: #0b0a09;
+  --tkbg: #f3eee5;
+  --tktx: #11100e;
+  --act: #ff6b4f;
+  --grain-opacity: 0.07;
+  --grain-blend: screen;
+}
+
+@theme inline {
+  --color-pg: var(--pg);
+  --color-ink: var(--ink);
+  --color-tx: var(--tx);
+  --color-tx2: var(--tx2);
+  --color-mu: var(--mu);
+  --color-mu2: var(--mu2);
+  --color-ar: var(--ar);
+  --color-ln: var(--ln);
+  --color-chip: var(--chip);
+  --color-ol: var(--ol);
+  --color-nav: var(--nav);
+  --color-navb: var(--navb);
+  --color-ph: var(--ph);
+  --color-phb: var(--phb);
+  --color-dk: var(--dk);
+  --color-tkbg: var(--tkbg);
+  --color-tktx: var(--tktx);
+  --color-act: var(--act);
+
+  /* Accent, the same in both themes */
+  --color-ac: #ff4d2e;
+  --color-on: #11100e;
+  --color-acd: #ff6b4f;
+
+  /* Always-dark sections (path, contact) */
+  --color-dtx: #ede7dc;
+  --color-dhead: #e8e1d5;
+  --color-dmu: #a59d90;
+  --color-dnote: #c9c1b4;
+  --color-dcard: #1e1c19;
+  --color-dline: rgba(237, 231, 220, 0.1);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+@layer base {
+  html {
+    background: var(--pg);
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--pg);
+    color: var(--tx);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: #ff4d2e;
+    color: #11100e;
+  }
+  :focus-visible {
+    outline: 2px solid #ff6b4f;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* The italic serif word inside headings */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Hero background: warm glow, column lines and film grain */
+  .hero-bg {
+    background-color: var(--pg);
+    background-image:
+      radial-gradient(640px 420px at 28% 62%, var(--glow), transparent 70%),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 100% 100%, calc(100% / 6) 100%;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("/noise.svg");
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+  }
+
+  /* Split words for the reveal animation */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .word {
+    display: inline-block;
+  }
+}
+
+/* Hero intro, done in CSS so it plays before JavaScript loads */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .spin-slow,
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
