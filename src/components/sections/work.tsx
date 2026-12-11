@@ -1,12 +1,11 @@
-import { site } from "@/content/site";
+import { site, workTotal } from "@/content/site";
 import { Rich } from "@/lib/rich";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function Work() {
   const { work } = site;
-  const total = work.areas.reduce((sum, a) => sum + a.items.length, 0);
-  const stats = [...work.stats, { value: String(total), label: work.totalLabel }];
+  const stats = [...work.stats, { value: String(workTotal), label: work.totalLabel }];
 
   return (
     <section id="work" className="relative border-b border-ln bg-pg">

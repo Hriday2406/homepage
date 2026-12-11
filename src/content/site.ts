@@ -50,12 +50,13 @@ export const site = {
       "Tech Lead at RetailOne.ai in Noida, India. I build production AI systems, mobile apps and the platforms around them.",
   },
 
+  // The note shows beside each entry in the open menu; {n} becomes that section's count.
   nav: [
-    { label: "About", href: "#about" },
-    { label: "Path", href: "#path" },
-    { label: "Work", href: "#work" },
-    { label: "Projects", href: "#projects" },
-    { label: "Contact", href: "#contact" },
+    { label: "About", href: "#about", note: "Self-taught, Noida" },
+    { label: "Path", href: "#path", note: "2021 → now" },
+    { label: "Work", href: "#work", note: "{n} things built or led" },
+    { label: "Projects", href: "#projects", note: "{n} shipped" },
+    { label: "Contact", href: "#contact", note: "Email or LinkedIn" },
   ],
 
   hero: {
@@ -256,3 +257,6 @@ export const site = {
     footerLine: "Full-stack engineer, Noida, India",
   },
 };
+
+/** Everything built or led at RetailOne: the items across the work areas. */
+export const workTotal = site.work.areas.reduce((sum, area) => sum + area.items.length, 0);

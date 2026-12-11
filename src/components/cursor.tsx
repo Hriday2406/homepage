@@ -2,7 +2,8 @@
 
 // The custom cursor. A small dot sits exactly on the pointer and a ring follows it on a
 // spring. Over anything clickable the ring opens up and tints; over an element with
-// data-cursor="Word" it opens further and shows the word. Sizes and colours are CSS
+// data-cursor="Word" it opens further and shows the word, and over one with
+// data-cursor-hide it fades out, leaving that element's own hover state. Sizes and colours are CSS
 // transitions keyed off data-state (globals.css, .cursor), so they never fight the
 // position updates. Only for a mouse or trackpad, and never with reduced motion.
 
@@ -73,6 +74,11 @@ export function Cursor() {
         return;
       }
       current = el;
+      // data-cursor-hide: the element shows its own hover state (the menu buttons), so the cursor steps aside.
+      if (el.hasAttribute("data-cursor-hide")) {
+        root.dataset.state = "hidden";
+        return;
+      }
       const word = el.dataset.cursor;
       if (word) label.textContent = word;
       root.dataset.state = word ? "label" : "hover";

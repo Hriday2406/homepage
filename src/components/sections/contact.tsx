@@ -19,7 +19,7 @@ function subscribe(onChange: () => void) {
   return () => clearInterval(id);
 }
 
-function LocalTime() {
+export function LocalTime() {
   const time = useSyncExternalStore(subscribe, formatTime, () => "");
   return (
     <span className="inline-flex items-center gap-2">
@@ -36,7 +36,7 @@ function Year() {
   return useSyncExternalStore(never, () => new Date().getFullYear(), () => null);
 }
 
-function CopyEmail() {
+export function CopyEmail() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {

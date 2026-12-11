@@ -378,7 +378,8 @@ html.has-cursor * {
   transition:
     width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.3s ease;
+    background-color 0.3s ease,
+    opacity 0.2s ease;
 }
 .cursor-dot {
   width: 10px;
@@ -413,6 +414,10 @@ html.has-cursor * {
   opacity: 1;
 }
 .cursor[data-state="label"] .cursor-dot {
+  opacity: 0;
+}
+/* Over an element with data-cursor-hide, which has a hover state of its own */
+.cursor[data-state="hidden"] :is(.cursor-ring, .cursor-dot) {
   opacity: 0;
 }
 

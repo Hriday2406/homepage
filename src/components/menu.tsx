@@ -3,10 +3,15 @@
 // The floating menu button and the menu panel it opens. The panel opens as a circle
 // growing out of the button, the links rise into place one after another, and closing
 // plays the same thing backwards.
+//
+// The button also says where you are on the page: a ring inside its edge has one arc per
+// section, each filling as you scroll through that section, and hovering it slides out
+// a label with the current section's number and name.
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { site } from "@/content/site";
+import { site, workTotal } from "@/content/site";
 import { getLenis, gsap, reducedMotion, scrollToHash } from "@/lib/gsap";
+import { CopyEmail, LocalTime } from "./sections/contact";
 import { ThemeToggle } from "./theme";
 import { Roll } from "./ui";
 
@@ -14,9 +19,41 @@ import { Roll } from "./ui";
 const spot = "fixed top-6 right-5 sm:right-8 lg:top-7 lg:right-12";
 const bar = "absolute h-[1.6px] w-5 rounded-full bg-current";
 
+// The menu button's two lines: a long one over a short one, ends lined up on the right.
+// Hovering swaps their lengths. They sit 3.5px either side of the middle, where the close
+// button's bars start (openMenu), so the lines turn into its cross without a jump.
+const line = "absolute right-0 h-[1.6px] rounded-full bg-current transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none";
+const LONG = 20;
+const SHORT = 12;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// What {n} stands for in each menu note (site.ts, nav).
+const counts: Record<string, number> = { "#work": workTotal, "#projects": site.projects.items.length };
+const note = (link: (typeof site.nav)[number]) => link.note.replace("{n}", String(counts[link.href] ?? ""));
+
+const metaLabel = "mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase";
+
+// The section ring: one arc per section around a circle just inside the 48px button,
+// starting at the top and going clockwise, with a small gap between arcs. The radius
+// leaves about a pixel of the button showing outside the stroke.
+const RING = { r: 21.5, c: 24, gap: 12, stroke: 2.75 };
+const ringPoint = (deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(RING.c + RING.r * Math.cos(a)).toFixed(2)} ${(RING.c + RING.r * Math.sin(a)).toFixed(2)}`;
+};
+const ringArc = (i: number, count: number) => {
+  const span = 360 / count;
+  const start = -90 + i * span + RING.gap / 2;
+  return `M${ringPoint(start)}A${RING.r} ${RING.r} 0 0 1 ${ringPoint(start + span - RING.gap)}`;
+};
+
 export function Menu() {
   const [open, setOpen] = useState(false);
+  // The section being read, as an index into site.nav; -1 above the first one.
+  const [current, setCurrent] = useState(-1);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<SVGGElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -27,14 +64,52 @@ export function Menu() {
   const tl = useRef<gsap.core.Timeline | null>(null);
   const closing = useRef(false);
 
-  // On desktop the button pops in once the header has scrolled away; on phones it's always there.
+  // On desktop the button pops in once the header has scrolled away; on phones it's
+  // always there. The ring, the label and the open menu's progress lines follow the scroll too.
   useEffect(() => {
     const wrap = wrapRef.current;
+    const fills = ringRef.current ? (Array.from(ringRef.current.children) as SVGPathElement[]) : [];
+    const lines = itemsRef.current ? Array.from(itemsRef.current.querySelectorAll<HTMLElement>("[data-progress]")) : [];
     if (!wrap) return;
-    const update = () => wrap.toggleAttribute("data-shown", window.scrollY > 80);
+    const sections = site.nav.map((link) => document.querySelector<HTMLElement>(link.href));
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      wrap.toggleAttribute("data-shown", y > 80);
+
+      // The reading line runs from the top of the screen, at the top of the page, to the
+      // bottom of the screen, at the bottom of the page, so the last section can fill
+      // all the way even though it never reaches the top of the screen.
+      const view = window.innerHeight;
+      const max = document.documentElement.scrollHeight - view;
+      const reading = y + view * (max > 0 ? Math.min(1, y / max) : 0);
+
+      let now = -1;
+      sections.forEach((el, i) => {
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        const top = box.top + y;
+        const progress = Math.min(1, Math.max(0, (reading - top) / box.height));
+        fills[i]?.style.setProperty("stroke-dashoffset", String(1 - progress));
+        lines[i]?.style.setProperty("scale", `${progress} 1`);
+        if (reading >= top) now = i;
+      });
+      setCurrent(now);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
 
   const bars = () => (barsRef.current ? Array.from(barsRef.current.children) : []);
@@ -66,7 +141,7 @@ export function Menu() {
     const [top, bottom] = bars();
     if (reducedMotion()) {
       gsap.set(top, { y: 0, rotation: 45 });
-      gsap.set(bottom, { y: 0, rotation: -45 });
+      gsap.set(bottom, { y: 0, x: 0, width: LONG, rotation: -45 });
       return;
     }
 
@@ -78,7 +153,13 @@ export function Menu() {
       .fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0)
       .fromTo(panel, { clipPath: clip.closed }, { clipPath: clip.open, duration: 0.8, ease: "expo.inOut" }, 0)
       .fromTo(top, { y: -3.5, rotation: 0 }, { y: 0, rotation: 45, duration: 0.5, ease: "expo.inOut" }, 0)
-      .fromTo(bottom, { y: 3.5, rotation: 0 }, { y: 0, rotation: -45, duration: 0.5, ease: "expo.inOut" }, 0)
+      // The short line starts lined up on the right, as on the menu button, and grows into the cross.
+      .fromTo(
+        bottom,
+        { y: 3.5, x: (LONG - SHORT) / 2, width: SHORT, rotation: 0 },
+        { y: 0, x: 0, width: LONG, rotation: -45, duration: 0.5, ease: "expo.inOut" },
+        0,
+      )
       .fromTo(rises(), { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: "expo.out" }, 0.3)
       .fromTo(metaRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.55);
   };
@@ -103,7 +184,7 @@ export function Menu() {
       .to(rises(), { yPercent: 110, duration: 0.35, stagger: 0.03, ease: "power2.in" }, 0)
       .to(metaRef.current, { opacity: 0, duration: 0.25 }, 0)
       .to(top, { y: -3.5, rotation: 0, duration: 0.45, ease: "expo.inOut" }, 0)
-      .to(bottom, { y: 3.5, rotation: 0, duration: 0.45, ease: "expo.inOut" }, 0)
+      .to(bottom, { y: 3.5, x: (LONG - SHORT) / 2, width: SHORT, rotation: 0, duration: 0.45, ease: "expo.inOut" }, 0)
       .to(panel, { clipPath: clip.closed, duration: 0.6, ease: "expo.inOut" }, 0.12)
       .to(backdropRef.current, { opacity: 0, duration: 0.45, ease: "power1.inOut" }, 0.25);
   };
@@ -128,12 +209,45 @@ export function Menu() {
           aria-haspopup="dialog"
           aria-expanded={open}
           data-magnetic
-          className="btn-fill drop inline-flex size-12 items-center justify-center rounded-full bg-ink text-pg shadow-[0_10px_30px_rgba(17,16,14,0.25)] transition-colors [--delay:0.3s] [--fill:var(--color-ac)] hover:text-on"
+          data-cursor-hide
+          className="group peer btn-fill drop inline-flex size-12 items-center justify-center rounded-full bg-ink text-pg shadow-[0_10px_30px_rgba(17,16,14,0.25)] transition-colors [--delay:0.3s] [--fill:var(--color-ac)] hover:text-on"
         >
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <path d="M5 8.5h14M5 15.5h14" />
+          {/* The section ring. Each fill arc runs 0 to 1 along its own length (pathLength), so
+              the scroll handler can set its dash offset straight from the section's progress.
+              Over the hover flood the fills turn the button's text colour, since accent on
+              accent would vanish. */}
+          <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" strokeWidth={RING.stroke} className="absolute inset-0 size-full">
+            <g stroke="currentColor" opacity="0.25">
+              {site.nav.map((link, i) => (
+                <path key={link.href} d={ringArc(i, site.nav.length)} />
+              ))}
+            </g>
+            <g ref={ringRef} className="stroke-ac group-hover:stroke-current group-focus-visible:stroke-current">
+              {site.nav.map((link, i) => (
+                <path key={link.href} d={ringArc(i, site.nav.length)} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
+              ))}
+            </g>
           </svg>
+          <span aria-hidden="true" className="relative size-5">
+            <span className={`${line} top-[calc(50%-4.3px)] w-5 group-hover:w-3 group-focus-visible:w-3`} />
+            <span className={`${line} top-[calc(50%+2.7px)] w-3 group-hover:w-5 group-focus-visible:w-5`} />
+          </span>
         </button>
+
+        {/* Where you are, sliding out of the button on hover. Not clickable, so it never
+            keeps itself open, and the button's label already names it for screen readers. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-full mr-3 -translate-y-1/2 rounded-full border border-navb bg-nav px-4 py-2.5 font-mono text-[11px] leading-none tracking-[0.14em] whitespace-nowrap text-tx uppercase opacity-0 [clip-path:inset(0_0_0_100%_round_9999px)] transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] peer-hover:opacity-100 peer-hover:[clip-path:inset(0_round_9999px)] peer-focus-visible:opacity-100 peer-focus-visible:[clip-path:inset(0_round_9999px)] motion-reduce:transition-none"
+        >
+          {current >= 0 ? (
+            <>
+              <span className="text-act">{pad(current + 1)}</span> — {site.nav[current].label}
+            </>
+          ) : (
+            "Menu"
+          )}
+        </span>
       </div>
 
       {/* data-lenis-prevent lets the panel scroll on its own while smooth scrolling is paused */}
@@ -160,6 +274,7 @@ export function Menu() {
           type="button"
           onClick={closeMenu}
           aria-label="Close menu"
+          data-cursor-hide
           className={`${spot} btn-fill z-10 inline-flex size-12 items-center justify-center rounded-full bg-dtx text-dk transition-colors [--fill:var(--color-ac)] hover:text-on`}
         >
           <span ref={barsRef} aria-hidden="true" className="relative flex size-5 items-center justify-center">
@@ -171,31 +286,49 @@ export function Menu() {
         <div ref={backdropRef} aria-hidden="true" onClick={closeMenu} className="absolute inset-0 bg-black/60" />
 
         <div ref={panelRef} className="absolute inset-y-0 right-0 flex w-full flex-col bg-dk md:w-[min(620px,52vw)]">
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-28 pb-10 sm:px-10 lg:px-14">
+          {/* Beside the close button: 48px for it plus a 12px gap, from the same right edge (spot) */}
+          <ThemeToggle className="absolute top-6 right-[80px] sm:right-[104px] lg:top-7 lg:right-[120px]" />
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-28 pb-10 lg:pt-[max(7rem,16vh)] sm:px-10 lg:px-14">
             <p className="eyebrow mb-4 text-xs text-dmu">Menu</p>
             <nav aria-label="Menu">
               <ul ref={itemsRef} className="border-t border-dline">
-                {site.nav.map((link, i) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      onClick={go(link.href)}
-                      className="block overflow-hidden border-b border-dline py-4 text-[clamp(36px,5vw,56px)] leading-[1.1] font-semibold tracking-[-0.04em] transition-colors hover:text-acd"
-                    >
-                      {/* Rises into view from the link's clipped bottom edge as the menu opens */}
-                      <span data-rise className="flex items-baseline gap-5">
-                        <span className="w-6 font-mono text-xs tracking-[0.14em] text-acd">{String(i + 1).padStart(2, "0")}</span>
-                        <Roll hover={<span className="accent-serif">{link.label}</span>}>{link.label}</Roll>
-                      </span>
-                    </a>
-                  </li>
-                ))}
+                {site.nav.map((link, i) => {
+                  const here = i === current;
+                  return (
+                    <li key={link.href} className="relative">
+                      <a
+                        href={link.href}
+                        onClick={go(link.href)}
+                        aria-current={here ? "location" : undefined}
+                        className="block overflow-hidden border-b border-dline py-4 text-[clamp(36px,5vw,56px)] leading-[1.1] font-semibold tracking-[-0.04em] transition-colors hover:text-acd"
+                      >
+                        {/* Rises into view from the link's clipped bottom edge as the menu opens */}
+                        <span data-rise className="flex items-baseline gap-5">
+                          <span className="w-6 shrink-0 font-mono text-xs tracking-[0.14em] text-acd">{pad(i + 1)}</span>
+                          <Roll hover={<span className="accent-serif">{link.label}</span>}>{link.label}</Roll>
+                          {/* You are here: the section being read when the menu opened */}
+                          {here && <span aria-hidden="true" className="pulse size-2 shrink-0 self-center rounded-full bg-acd" />}
+                          <span className="ml-auto hidden pl-4 text-right font-mono text-xs font-normal tracking-[0.1em] text-dmu sm:block">
+                            {note(link)}
+                          </span>
+                        </span>
+                      </a>
+                      {/* How far through this section you've read, like its arc on the menu button */}
+                      <span
+                        aria-hidden="true"
+                        data-progress
+                        style={{ scale: "0 1" }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-acd"
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
 
             <div ref={metaRef} className="mt-auto grid gap-8 pt-12 sm:grid-cols-2">
               <div>
-                <p className="mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase">Socials</p>
+                <p className={metaLabel}>Socials</p>
                 <ul className="flex flex-col gap-1.5 text-[15px]">
                   {site.socials.map((s) => (
                     <li key={s.href}>
@@ -205,20 +338,25 @@ export function Menu() {
                     </li>
                   ))}
                 </ul>
+                <p className={`${metaLabel} mt-7`}>Local time</p>
+                <p className="text-[15px]">
+                  <LocalTime />
+                </p>
               </div>
               <div>
-                <p className="mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase">Say hello</p>
+                <p className={metaLabel}>Say hello</p>
                 <a href={`mailto:${site.email}`} className="text-[15px] break-all transition-colors hover:text-acd">
                   {site.email}
                 </a>
-                <div className="mt-5 flex items-center gap-3">
+                {/* Copy as well as the mail link: on many computers mailto opens nothing */}
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <CopyEmail />
                   <a
                     href="/resume"
                     className="btn-fill inline-flex min-h-12 items-center rounded-full border border-acd px-5 font-mono text-xs tracking-[0.14em] text-acd uppercase transition-colors [--fill:var(--color-acd)] hover:text-dk"
                   >
                     <Roll>Resume ↗</Roll>
                   </a>
-                  <ThemeToggle />
                 </div>
               </div>
             </div>
