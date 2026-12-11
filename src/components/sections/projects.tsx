@@ -8,12 +8,13 @@ import { Rich } from "@/lib/rich";
 
 const isExternal = (href: string) => href.startsWith("http");
 
-function ProjectLink({ link, className }: { link: Link; className: string }) {
+/** stretch makes the link cover its whole row (the row needs `relative`), so the row is one click target. */
+function ProjectLink({ link, className, stretch = false }: { link: Link; className: string; stretch?: boolean }) {
   if (!link.href) return <span className={`${className} opacity-60`}>{link.label}</span>;
   return (
     <a
       href={link.href}
-      className={className}
+      className={`${className} ${stretch ? "after:absolute after:inset-0" : ""}`}
       {...(isExternal(link.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {link.label} {isExternal(link.href) ? "↗" : "→"}
@@ -29,11 +30,15 @@ function Shot({ project, sizes }: { project: Project; sizes: string }) {
   );
 }
 
+// Size of the hover preview, matching its h-72 w-[460px] classes, and its gap from the hovered row.
+const card = { w: 460, h: 288, gap: 28 };
+
 function DesktopList({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const moveTo = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
+  const pointerX = useRef(0);
 
   useEffect(() => {
     if (!previewRef.current) return;
@@ -43,11 +48,27 @@ function DesktopList({ projects }: { projects: Project[] }) {
     };
   }, []);
 
+  // While a row is hovered, the card follows the pointer sideways (kept inside the list, so the
+  // page never scrolls sideways) and sits just above that row, or just below it when it doesn't
+  // fit above and there's more room below, so it never covers what's being read. It's placed
+  // every frame because rows open and close with an animation that moves the hovered row.
+  useEffect(() => {
+    const list = listRef.current;
+    if (active === null || !list) return;
+    const place = () => {
+      const box = list.getBoundingClientRect();
+      const row = list.children[active].getBoundingClientRect();
+      const above = row.top - card.h - card.gap;
+      const useAbove = above >= 0 || row.top > window.innerHeight - row.bottom;
+      moveTo.current?.x(gsap.utils.clamp(0, box.width - card.w, pointerX.current - box.left - card.w / 2));
+      moveTo.current?.y((useAbove ? above : row.bottom + card.gap) - box.top);
+    };
+    gsap.ticker.add(place);
+    return () => gsap.ticker.remove(place);
+  }, [active]);
+
   const onMove = (e: React.MouseEvent) => {
-    const box = listRef.current?.getBoundingClientRect();
-    if (!box || !moveTo.current) return;
-    moveTo.current.x(e.clientX - box.left - 230);
-    moveTo.current.y(e.clientY - box.top - 144);
+    pointerX.current = e.clientX;
   };
 
   const shown = active === null ? null : projects[active];
@@ -61,7 +82,7 @@ function DesktopList({ projects }: { projects: Project[] }) {
             key={p.name}
             onMouseEnter={() => setActive(i)}
             onFocus={() => setActive(i)}
-            className={`flex items-start gap-10 border-b py-9 transition-colors ${on ? "border-ac" : "border-ln"}`}
+            className={`relative flex items-start gap-10 border-b py-9 transition-colors ${on ? "border-ac" : "border-ln"}`}
           >
             <span className={`w-14 shrink-0 pt-[22px] font-mono text-sm ${on ? "text-act" : "text-mu2"}`}>
               {on ? "→" : String(i + 1).padStart(2, "0")}
@@ -86,8 +107,8 @@ function DesktopList({ projects }: { projects: Project[] }) {
               </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2 pt-6 font-mono text-[13px] tracking-[0.14em] uppercase">
-              <ProjectLink link={p.primary} className={on ? "text-act" : "text-ink"} />
-              {p.secondary && <ProjectLink link={p.secondary} className="text-mu" />}
+              <ProjectLink link={p.primary} stretch className={on ? "text-act" : "text-ink"} />
+              {p.secondary && <ProjectLink link={p.secondary} className="relative text-mu" />}
             </div>
           </div>
         );
@@ -99,9 +120,11 @@ function DesktopList({ projects }: { projects: Project[] }) {
         className={`pointer-events-none absolute top-0 left-0 h-72 w-[460px] overflow-hidden rounded-[18px] border border-phb bg-ph shadow-[0_30px_70px_rgba(17,16,14,0.22)] transition-[opacity,scale] duration-300 ${shown ? "scale-100 opacity-100" : "scale-90 opacity-0"}`}
       >
         {shown && <Shot project={shown} sizes="460px" />}
-        <span className="absolute top-1/2 left-1/2 flex size-[92px] -translate-1/2 items-center justify-center rounded-full border-2 border-ac font-mono text-xs tracking-[0.16em] text-act backdrop-blur-sm">
-          VIEW
-        </span>
+        {shown?.primary.href && (
+          <span className="absolute top-1/2 left-1/2 flex size-[92px] -translate-1/2 items-center justify-center rounded-full border-2 border-ac font-mono text-xs tracking-[0.16em] text-act backdrop-blur-sm">
+            VIEW
+          </span>
+        )}
       </div>
     </div>
   );

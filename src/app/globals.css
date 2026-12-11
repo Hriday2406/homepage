@@ -151,12 +151,14 @@
   }
 
   /* Split words for the reveal animation */
+  /* The padding leaves room for italic overhangs (the d in "shipped") and
+     descenders; the negative margin gives it back so spacing doesn't change. */
   .word-mask {
     display: inline-block;
     overflow: hidden;
     vertical-align: top;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    padding: 0 0.15em 0.08em;
+    margin: 0 -0.15em -0.08em;
   }
   .word {
     display: inline-block;
@@ -195,6 +197,11 @@
 }
 .marquee {
   animation: marquee 40s linear infinite;
+}
+
+/* Freeze the page behind the open mobile menu */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Lenis smooth scroll */

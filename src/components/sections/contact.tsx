@@ -28,6 +28,13 @@ function LocalTime() {
   );
 }
 
+const never = () => () => {};
+
+/** Read in the browser, so it's right in January even if the site was built in December. */
+function Year() {
+  return useSyncExternalStore(never, () => new Date().getFullYear(), () => null);
+}
+
 function CopyEmail() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -119,7 +126,7 @@ export function Contact() {
           </div>
         </div>
         <p className="mt-10 text-left font-mono text-xs text-dmu">
-          © {new Date().getFullYear()} {site.name.first} {site.name.last} ·{" "}
+          © <Year /> {site.name.first} {site.name.last} ·{" "}
           <a href={contact.credit.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-acd hover:underline">
             {contact.credit.label}
           </a>
