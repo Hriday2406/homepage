@@ -5,6 +5,8 @@ import { Path } from "@/components/sections/path";
 import { Ticker, Work } from "@/components/sections/work";
 import { Projects } from "@/components/sections/projects";
 import { Contact } from "@/components/sections/contact";
+import { Menu } from "@/components/menu";
+import { Curve } from "@/components/ui";
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -17,18 +19,25 @@ const personJsonLd = {
   sameAs: site.socials.map((s) => s.href),
 };
 
+// With motion on, the hero stays pinned underneath and the rest of the page slides
+// over it, so everything after it sits above it (z-10) on its own background. <main>
+// is one level higher still, so a project preview hanging below the last row is drawn
+// over the curve and the footer rather than tucked under them.
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <Hero />
-      <main id="main">
+      <Menu />
+      <main id="main" className="relative z-20">
         <About />
+        <Curve curve="fill-pg" base="bg-dk" />
         <Path />
         <Work />
         <Ticker />
         <Projects />
       </main>
+      <Curve curve="fill-pg" base="bg-dk" />
       <Contact />
     </>
   );

@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+
+/**
+ * Text that rolls up to a second copy when its link or button is hovered or focused.
+ * The copy can differ, e.g. gain an arrow; the box is as wide as the wider of the two.
+ */
+export function Roll({ children, hover, className = "" }: { children: ReactNode; hover?: ReactNode; className?: string }) {
+  return (
+    <span className={`roll ${className}`}>
+      <span className="roll-a">{children}</span>
+      <span className="roll-b" aria-hidden="true">
+        {hover ?? children}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The bulge's outline, in a 100 x 100 box stretched to fit: a curve from the top left
+ * corner down to `depth` in the middle and back up to the top right.
+ */
+export const curvePath = (depth: number) => `M0 0H100Q50 ${depth * 2} 0 0Z`;
+
+/**
+ * The bulging bottom edge of a section, which flattens as you scroll past it
+ * (motion/scroll.ts, curves). `curve` fills the bulge with the colour of the section
+ * above; `base` is the colour of the one below.
+ */
+export function Curve({ curve = "fill-pg", base = "bg-dk" }: { curve?: string; base?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className={`relative z-10 block h-[clamp(64px,9vw,140px)] w-full ${base} ${curve}`}
+    >
+      <path data-curve d={curvePath(100)} />
+    </svg>
+  );
+}

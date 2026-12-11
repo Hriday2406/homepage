@@ -6,14 +6,15 @@ import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content/site";
 import { ThemeProvider } from "@/components/theme";
 import { Motion } from "@/components/motion";
+import { Cursor } from "@/components/cursor";
 import "./globals.css";
 
 // Fonts are self-hosted from npm, so the site never waits on Google Fonts.
+// Fraunces is the variable italic, so the hero's last name can change weight under the cursor.
 const fraunces = localFont({
-  src: [
-    { path: "../../node_modules/@fontsource/fraunces/files/fraunces-latin-300-italic.woff2", weight: "300", style: "italic" },
-    { path: "../../node_modules/@fontsource/fraunces/files/fraunces-latin-400-italic.woff2", weight: "400", style: "italic" },
-  ],
+  src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2",
+  weight: "100 900",
+  style: "italic",
   variable: "--font-fraunces",
   display: "swap",
 });
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           {children}
           <Motion />
+          <Cursor />
         </ThemeProvider>
         <Analytics />
       </body>

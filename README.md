@@ -17,8 +17,11 @@ npm run lint && npm run typecheck
 | --- | --- |
 | **All text and data** (hero, about, path, RetailOne work, projects, contact) | `src/content/site.ts` |
 | Sections, one file each | `src/components/sections/` |
-| Header, mobile menu, theme toggle | `src/components/header.tsx`, `src/components/theme.tsx` |
-| Scroll animations (GSAP ScrollTrigger + Lenis) | `src/components/motion.tsx` |
+| Header, menu, theme toggle | `src/components/header.tsx`, `src/components/menu.tsx`, `src/components/theme.tsx` |
+| Scroll and pointer animations (GSAP ScrollTrigger + SplitText, Lenis) | `src/components/motion/` |
+| Custom cursor | `src/components/cursor.tsx` |
+| Text roll (`<Roll>`) and curved section edge (`<Curve>`) | `src/components/ui.tsx` |
+| Springs and the frame loop behind the cursor, magnetic pull and project preview | `src/lib/spring.ts` |
 | Colours for both themes, fonts, keyframes | `src/app/globals.css` |
 | Metadata, fonts, analytics | `src/app/layout.tsx` |
 | `/resume` redirect | `next.config.ts` (uses `site.resumeUrl`) |
@@ -36,8 +39,17 @@ Dark is the default. Visitors can switch with the sun/moon button; the choice is
 
 ### Motion
 
-Add `data-reveal` to fade an element in, `data-split` to a heading rendered with `<Rich split>` for the word-by-word reveal, and `data-draw` to a vertical line. Everything turns off when the visitor's system asks for reduced motion.
+Most effects are switched on with an attribute in the markup and run by `src/components/motion/`:
 
-## Credits
+| Attribute | Effect |
+| --- | --- |
+| `data-split` | A heading's letters rise and tip into place |
+| `data-words` | A paragraph lights up word by word as you scroll |
+| `data-reveal` / `data-stagger` | Fades and rises in / does that for each child in turn |
+| `data-line`, `data-draw` | An accent rule wipes in / a vertical line draws as you scroll |
+| `data-count="19"` | The number counts up |
+| `data-magnetic` (`="0.3"`) | Leans towards the pointer (optional strength) |
+| `class="btn-fill"` + `[--fill:…]` | Colour floods in from where the pointer entered |
+| `data-cursor="View"` | The custom cursor grows and shows that label |
 
-The design is closely inspired by [Aitezaz Sikandar's portfolio](https://github.com/aitezazdev/Portfolio) (MIT License).
+The hero intro is plain CSS (`.hero-char`, `.hero-line`, `.rise` in `globals.css`), so it plays before JavaScript loads. The hero stays pinned while About slides over it, the header slides away and the floating menu button takes over. The cursor and magnetic effects only run with a mouse or trackpad. Everything turns off when the visitor's system asks for reduced motion.

@@ -254,6 +254,5 @@ export const site = {
     label: "05 — Contact",
     heading: "Let's *talk.*",
     footerLine: "Full-stack engineer, Noida, India",
-    credit: { label: "Design inspired by Aitezaz Sikandar's portfolio (MIT)", href: "https://github.com/aitezazdev/Portfolio" },
   },
 };

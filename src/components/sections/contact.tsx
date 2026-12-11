@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { site } from "@/content/site";
 import { Rich } from "@/lib/rich";
+import { Roll } from "../ui";
 
 function formatTime() {
   return new Intl.DateTimeFormat("en-IN", {
@@ -50,7 +51,9 @@ function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-ac px-5 font-mono text-[13px] tracking-[0.1em] text-on uppercase transition-transform hover:scale-105"
+      data-cursor="Copy"
+      data-magnetic
+      className="btn-fill inline-flex min-h-[46px] items-center gap-2 rounded-full bg-ac px-5 font-mono text-[13px] tracking-[0.1em] text-on uppercase [--fill:var(--color-dtx)]"
     >
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="9" y="9" width="11" height="11" rx="2" />
@@ -66,23 +69,25 @@ const footLabel = "mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase";
 export function Contact() {
   const { contact } = site;
   return (
-    <footer id="contact" className="bg-dk text-dtx">
-      <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(80px,10vw,160px)] pb-[clamp(56px,6vw,96px)] text-center sm:px-8 lg:px-12">
-        <p className="eyebrow mb-5 text-acd">{contact.label}</p>
+    <footer id="contact" className="relative z-10 bg-dk text-dtx">
+      <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(32px,5vw,80px)] pb-[clamp(56px,6vw,96px)] text-center sm:px-8 lg:px-12">
+        <p data-reveal className="eyebrow mb-5 text-acd">
+          {contact.label}
+        </p>
         <h2 data-split className="text-[clamp(64px,10vw,152px)] leading-[0.95] font-semibold tracking-[-0.05em] text-dhead">
-          <Rich text={contact.heading} split accentClassName="accent-serif text-acd" />
+          <Rich text={contact.heading} accentClassName="accent-serif text-acd" />
         </h2>
         <div data-reveal className="mt-11 flex flex-wrap items-center justify-center gap-x-5 gap-y-3.5">
           <a
             href={`mailto:${site.email}`}
-            className="text-[clamp(22px,2.6vw,34px)] break-all text-dtx underline decoration-dtx/30 underline-offset-8 hover:decoration-acd"
+            className="text-[clamp(22px,2.6vw,34px)] break-all text-dtx underline decoration-dtx/30 underline-offset-8 transition-colors hover:text-acd hover:decoration-acd"
           >
             {site.email}
           </a>
           <CopyEmail />
         </div>
 
-        <div className="mt-[clamp(72px,9vw,128px)] flex flex-wrap justify-between gap-8 border-t border-dline pt-8 text-left">
+        <div data-stagger className="mt-[clamp(72px,9vw,128px)] flex flex-wrap justify-between gap-8 border-t border-dline pt-8 text-left">
           <div className="min-w-0 flex-[2_1_260px]">
             <p className="text-[22px] font-semibold tracking-[-0.02em]">
               {site.name.first} <span className="accent-serif">{site.name.last}</span>
@@ -94,14 +99,14 @@ export function Contact() {
             <ul className="flex flex-col gap-1.5 text-[15px]">
               {site.nav.slice(0, 4).map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="hover:text-acd">
-                    {l.label}
+                  <a href={l.href} className="transition-colors hover:text-acd">
+                    <Roll>{l.label}</Roll>
                   </a>
                 </li>
               ))}
               <li>
-                <a href="/resume" className="hover:text-acd">
-                  Resume
+                <a href="/resume" className="transition-colors hover:text-acd">
+                  <Roll>Resume</Roll>
                 </a>
               </li>
             </ul>
@@ -111,8 +116,8 @@ export function Contact() {
             <ul className="flex flex-col gap-1.5 text-[15px]">
               {site.socials.map((s) => (
                 <li key={s.href}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-acd">
-                    {s.label} ↗
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-acd">
+                    <Roll>{s.label} ↗</Roll>
                   </a>
                 </li>
               ))}
@@ -126,10 +131,7 @@ export function Contact() {
           </div>
         </div>
         <p className="mt-10 text-left font-mono text-xs text-dmu">
-          © <Year /> {site.name.first} {site.name.last} ·{" "}
-          <a href={contact.credit.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-acd hover:underline">
-            {contact.credit.label}
-          </a>
+          © <Year /> {site.name.first} {site.name.last}
         </p>
       </div>
     </footer>

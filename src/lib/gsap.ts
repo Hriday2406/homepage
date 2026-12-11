@@ -1,0 +1,34 @@
+// Shared motion setup: GSAP with its plugins, and the smooth-scroll instance.
+
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import type Lenis from "lenis";
+
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, SplitText);
+
+export { gsap, ScrollTrigger, SplitText };
+
+export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A mouse or trackpad, as opposed to touch: the cursor, magnetic pull and hover previews need one. */
+export const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+// The Lenis instance, when smooth scrolling is on. Motion sets it.
+let lenis: Lenis | null = null;
+export const setLenis = (instance: Lenis | null) => {
+  lenis = instance;
+};
+export const getLenis = () => lenis;
+
+/** Scroll to a section, smoothly when motion is allowed. */
+export function scrollToHash(hash: string) {
+  const target = document.querySelector<HTMLElement>(hash);
+  if (!target) return;
+  if (lenis) {
+    lenis.start();
+    lenis.scrollTo(target, { force: true });
+  } else {
+    target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+  }
+}

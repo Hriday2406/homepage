@@ -96,6 +96,8 @@
   html {
     background: var(--pg);
     color-scheme: light;
+    /* Keep the scrollbar's space while the menu freezes the page, so nothing jumps sideways */
+    scrollbar-gutter: stable;
   }
   html.dark {
     color-scheme: dark;
@@ -150,35 +152,150 @@
     mix-blend-mode: var(--grain-blend);
   }
 
-  /* Split words for the reveal animation */
-  /* The padding leaves room for italic overhangs (the d in "shipped") and
-     descenders; the negative margin gives it back so spacing doesn't change. */
-  .word-mask {
-    display: inline-block;
+  /* Text that rolls up to a second copy on hover: <Roll> in components/ui.tsx */
+  .roll {
+    display: inline-grid;
+    justify-items: start;
     overflow: hidden;
     vertical-align: top;
-    padding: 0 0.15em 0.08em;
-    margin: 0 -0.15em -0.08em;
   }
-  .word {
-    display: inline-block;
+  .roll > span {
+    grid-area: 1 / 1;
+    transition: translate 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  .roll-b {
+    translate: 0 110%;
+  }
+  :is(a, button):focus-visible .roll-a {
+    translate: 0 -110%;
+  }
+  :is(a, button):focus-visible .roll-b {
+    translate: 0 0;
+  }
+  @media (hover: hover) {
+    :is(a, button):hover .roll-a {
+      translate: 0 -110%;
+    }
+    :is(a, button):hover .roll-b {
+      translate: 0 0;
+    }
+  }
+
+  /* A colour that floods a button from wherever the pointer came in. Set --fill;
+     Motion moves --fx/--fy to the pointer. Without JavaScript it grows from the middle. */
+  .btn-fill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-fill::before {
+    content: "";
+    position: absolute;
+    left: var(--fx, 50%);
+    top: var(--fy, 50%);
+    z-index: -1;
+    width: 300%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: var(--fill, var(--color-ink));
+    translate: -50% -50%;
+    scale: 0;
+    transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .btn-fill:focus-visible::before {
+    scale: 1;
+  }
+  @media (hover: hover) {
+    .btn-fill:hover::before {
+      scale: 1;
+    }
+  }
+
+  /* Hover spotlight in the hero */
+  .spotlight {
+    background: radial-gradient(560px circle at var(--x, 50%) var(--y, 50%), rgba(255, 77, 46, 0.08), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .spotlight[data-lit] {
+    opacity: 1;
+    transition-duration: 0.4s;
+  }
+
+  /* Headings (data-split) clip their letters at each word while they rise into place.
+     The padding leaves room for descenders and the italic's overhang. */
+  .split-word {
+    overflow: clip;
+    padding: 0.05em 0.08em 0.2em;
+    margin: -0.05em -0.08em -0.2em;
   }
 }
 
-/* Hero intro, done in CSS so it plays before JavaScript loads */
+/* Hero intro, in CSS so it plays before JavaScript loads. Each line of the name holds
+   a clip while its letters come up from underneath it, then lets go, so nothing is
+   clipped afterwards (descenders, the italic's overhang, the bolder weights). Then a
+   wave of weight runs once through the serif surname, a hint that it reacts to the
+   pointer (motion/hero.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes letter-up {
+    from {
+      opacity: 0;
+      translate: 0 140%;
+    }
+  }
+  @keyframes hold-clip {
+    from,
+    to {
+      clip-path: inset(-40% -15% -0.3em -15%);
+    }
+  }
+  @keyframes weight-wave {
+    50% {
+      font-weight: 620;
+    }
+  }
+  .hero-line {
+    animation: hold-clip 1.5s linear;
+  }
+  .hero-char {
+    animation: letter-up 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 32ms);
+  }
+  [data-weight] .hero-char {
+    animation-name: letter-up, weight-wave;
+    animation-duration: 0.95s, 0.7s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), ease-in-out;
+    animation-delay: calc(80ms + var(--i, 0) * 32ms), calc(1.25s + var(--j, 0) * 55ms);
+    animation-fill-mode: backwards, none;
+    /* Eases the weight changes motion/hero.ts makes as the pointer moves */
+    transition: font-weight 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.hero-char {
+  display: inline-block;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    translate: 0 28px;
   }
 }
 .rise {
-  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   animation-delay: var(--delay, 0s);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -30px;
+  }
+}
+.drop {
+  animation: drop 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--delay, 0.1s);
 }
 
 @keyframes spin {
@@ -190,16 +307,116 @@
   animation: spin 18s linear infinite;
 }
 
+/* The ticker, before Motion takes it over (it renders three copies) */
 @keyframes marquee {
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% / 3));
   }
 }
 .marquee {
   animation: marquee 40s linear infinite;
 }
 
-/* Freeze the page behind the open mobile menu */
+/* The "now" dot on the timeline */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 79, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 107, 79, 0);
+  }
+}
+.pulse {
+  animation: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+/* Custom cursor (components/cursor.tsx), switched on only for a mouse or trackpad.
+   JavaScript moves the dot with --px/--py and the ring with --rx/--ry; sizes and
+   colours change here, by data-state. It's a popover, so it also shows above the menu. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+.cursor {
+  --ring: 56px;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483000;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cursor[data-visible] {
+  opacity: 1;
+}
+.cursor::backdrop {
+  display: none;
+}
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: var(--ring);
+  height: var(--ring);
+  translate: calc(var(--rx, -200px) - 50%) calc(var(--ry, -200px) - 50%);
+  border: 1.5px solid #ff4d2e;
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  translate: calc(var(--px, -200px) - 50%) calc(var(--py, -200px) - 50%);
+  background: #ff4d2e;
+  /* A ring of page colour keeps the dot visible over accent-coloured buttons */
+  box-shadow: 0 0 0 2px var(--pg);
+  transition: opacity 0.2s ease;
+}
+.cursor-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--act);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor[data-state="hover"] {
+  --ring: 84px;
+}
+.cursor[data-state="label"] {
+  --ring: 104px;
+}
+.cursor:is([data-state="hover"], [data-state="label"]) .cursor-ring {
+  background-color: rgba(255, 77, 46, 0.14);
+}
+.cursor[data-state="label"] .cursor-label {
+  opacity: 1;
+}
+.cursor[data-state="label"] .cursor-dot {
+  opacity: 0;
+}
+
+/* Freeze the page behind the open menu */
 html:has(dialog[open]) {
   overflow: hidden;
 }
@@ -218,9 +435,15 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
+  .drop,
   .spin-slow,
-  .marquee {
+  .marquee,
+  .pulse {
     animation: none;
+  }
+  .roll > span,
+  .btn-fill::before {
+    transition: none;
   }
   html {
     scroll-behavior: auto;
