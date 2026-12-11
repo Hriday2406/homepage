@@ -8,6 +8,10 @@ import { Contact } from "@/components/sections/contact";
 import { Menu } from "@/components/menu";
 import { Curve } from "@/components/ui";
 
+// Static, rebuilt at most once a day (on the first visit after that) so the contributions
+// grid in About stays current.
+export const revalidate = 86400;
+
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",

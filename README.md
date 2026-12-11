@@ -11,6 +11,8 @@ npm run build      # production build
 npm run lint && npm run typecheck
 ```
 
+The contributions grid in About needs `GITHUB_TOKEN` (a fine-grained token with no permissions is enough). Without it the grid is left out and everything else works. To see it locally, put `GITHUB_TOKEN=...` in a `.env` file at the root (git ignores it), or run `GITHUB_TOKEN=$(gh auth token) npm run dev`.
+
 ## Where things live
 
 | What | Where |
@@ -20,6 +22,8 @@ npm run lint && npm run typecheck
 | Header, menu, theme toggle | `src/components/header.tsx`, `src/components/menu.tsx`, `src/components/theme.tsx` |
 | Scroll and pointer animations (GSAP ScrollTrigger + SplitText, Lenis) | `src/components/motion/` |
 | Custom cursor | `src/components/cursor.tsx` |
+| Contributions grid: data (GitHub + GitLab, fetched on the server, refreshed daily) and markup | `src/lib/contributions.ts`, `src/components/sections/contributions.tsx` |
+| Snake game in today's cell: rules, page driver, ending lines, trigger | `src/components/snake/` (tuning constants at the top of `game.ts`) |
 | Text roll (`<Roll>`) and curved section edge (`<Curve>`) | `src/components/ui.tsx` |
 | Springs and the frame loop behind the cursor, magnetic pull and project preview | `src/lib/spring.ts` |
 | Colours for both themes, fonts, keyframes | `src/app/globals.css` |
@@ -48,6 +52,7 @@ Most effects are switched on with an attribute in the markup and run by `src/com
 | `data-reveal` / `data-stagger` | Fades and rises in / does that for each child in turn |
 | `data-line`, `data-draw` | An accent rule wipes in / a vertical line draws as you scroll |
 | `data-count="19"` | The number counts up |
+| `data-contrib` | The contributions grid fills in, in a diagonal wave that ends on today's square |
 | `data-magnetic` (`="0.3"`) | Leans towards the pointer (optional strength) |
 | `class="btn-fill"` + `[--fill:…]` | Colour floods in from where the pointer entered |
 | `data-cursor="View"` | The custom cursor grows and shows that label |

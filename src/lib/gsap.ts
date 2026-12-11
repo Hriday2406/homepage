@@ -11,8 +11,9 @@ export { gsap, ScrollTrigger, SplitText };
 
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A mouse or trackpad, as opposed to touch: the cursor, magnetic pull and hover previews need one. */
-export const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+/** A mouse or trackpad, as opposed to touch: the cursor, magnetic pull, hover previews and the snake game need one. */
+export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+export const finePointer = () => window.matchMedia(FINE_POINTER).matches;
 
 // The Lenis instance, when smooth scrolling is on. Motion sets it.
 let lenis: Lenis | null = null;

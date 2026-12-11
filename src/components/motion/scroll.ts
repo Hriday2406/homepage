@@ -1,6 +1,7 @@
 // Scroll-driven reveals, switched on by data attributes in the markup.
 
-import { finePointer, gsap, SplitText } from "@/lib/gsap";
+import { finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { formatCount } from "@/lib/template";
 import { curvePath } from "@/components/ui";
 
 const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
@@ -116,9 +117,10 @@ export function curves() {
   return () => paths.forEach((path) => path.setAttribute("d", curvePath(100)));
 }
 
-/** data-count="10": the number counts up from zero the first time it's seen. */
+/** data-count="10": the number counts up from zero the first time it's seen, with thousands separators. */
 export function counters() {
   const els = all("[data-count]");
+  const texts = els.map((el) => el.textContent);
   els.forEach((el) => {
     const end = Number(el.dataset.count);
     if (!Number.isFinite(end)) return;
@@ -130,13 +132,60 @@ export function counters() {
       ease: "power3.out",
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
       onUpdate: () => {
-        el.textContent = String(Math.round(n.v));
+        el.textContent = formatCount(Math.round(n.v));
       },
     });
   });
   return () =>
-    els.forEach((el) => {
-      el.textContent = el.dataset.count ?? el.textContent;
+    els.forEach((el, i) => {
+      el.textContent = texts[i];
+    });
+}
+
+/** How long the contributions grid's wave takes to cross from the first square to today's, in seconds. */
+const GRID_WAVE_S = 1.1;
+
+/**
+ * The contributions grid (data-contrib) fills in once it's in view: its squares pop up as
+ * empty cells in a diagonal wave from the top left, each taking its colour a moment later, so
+ * the year fills in. The wave ends on today's square, then the hint under it fades in. CSS
+ * does the animating (globals.css): this holds the grid back with data-hidden, gives each
+ * square and month label its delay (--d), and lets go with data-revealing.
+ */
+export function grids() {
+  const roots = all("[data-contrib]");
+  roots.forEach((root) => {
+    root.setAttribute("data-hidden", "");
+    ScrollTrigger.create({
+      trigger: root.querySelector("[data-grid]"),
+      start: "top 88%",
+      once: true,
+      onEnter: () => {
+        // Only the columns on screen count, so the wave starts at the left edge on narrow screens too.
+        const weeks = [...root.querySelectorAll<HTMLElement>("[data-week]")];
+        const first = weeks.findIndex((w) => w.getClientRects().length > 0);
+        const span = weeks.length - first + 6; // the longest diagonal, in squares
+        const delay = (x: number, y: number) => `${(Math.max(0, x - first + y) / span) * GRID_WAVE_S}s`;
+        weeks.forEach((week, x) =>
+          Array.from(week.children as HTMLCollectionOf<HTMLElement>).forEach((cell, y) => cell.style.setProperty("--d", delay(x, y))),
+        );
+        root.querySelectorAll<HTMLElement>("[data-month]").forEach((label) => {
+          const x = Array.prototype.indexOf.call(label.parentElement?.parentElement?.children ?? [], label.parentElement);
+          label.style.setProperty("--d", delay(x, 0));
+        });
+        root.querySelector<HTMLElement>("[data-contrib-hint]")?.style.setProperty("--d", `${GRID_WAVE_S + 0.3}s`);
+
+        root.setAttribute("data-revealing", "");
+        root.removeAttribute("data-hidden");
+        // Then the transitions come off, so the game's changes to the squares are instant.
+        gsap.delayedCall(GRID_WAVE_S + 1.2, () => root.removeAttribute("data-revealing"));
+      },
+    });
+  });
+  return () =>
+    roots.forEach((root) => {
+      root.removeAttribute("data-hidden");
+      root.removeAttribute("data-revealing");
     });
 }
 

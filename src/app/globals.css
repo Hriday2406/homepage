@@ -332,6 +332,137 @@
   animation: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
 }
 
+/* The contributions grid (sections/contributions.tsx). Levels mix the accent into the empty
+   colour, which changes with the theme, so the same mix works on near-black and on cream. */
+.contrib-cell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ln);
+}
+.contrib-cell[data-level="1"] {
+  background: color-mix(in oklab, #ff4d2e 30%, var(--ln));
+}
+.contrib-cell[data-level="2"] {
+  background: color-mix(in oklab, #ff4d2e 50%, var(--ln));
+}
+.contrib-cell[data-level="3"] {
+  background: color-mix(in oklab, #ff4d2e 75%, var(--ln));
+}
+.contrib-cell[data-level="4"] {
+  background: #ff4d2e;
+}
+/* Days outside the year: invisible at rest, empty floor while the game is played */
+.contrib-cell[data-none] {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+[data-playing] .contrib-cell[data-none] {
+  opacity: 1;
+}
+
+/* Today's square, when it starts the game: the snake's head colour, ringed in the accent with
+   a pulse spreading out from it, so it reads as the thing to press. The ring has a gap of page
+   colour so it stays clear of the squares beside it. Plain again while a game is on. */
+@keyframes contrib-pulse {
+  from {
+    box-shadow:
+      0 0 0 2px var(--pg),
+      0 0 0 4px #ff4d2e,
+      0 0 0 4px rgba(255, 77, 46, 0.55);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px var(--pg),
+      0 0 0 4px #ff4d2e,
+      0 0 0 18px rgba(255, 77, 46, 0);
+  }
+}
+:where([data-contrib]:not([data-playing])) .contrib-cell.contrib-play {
+  position: relative;
+  z-index: 1;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--pg),
+    0 0 0 4px #ff4d2e;
+  animation: contrib-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:where([data-contrib]:not([data-playing])) .contrib-cell.contrib-play:is(:hover, :focus-visible) {
+  scale: 1.4;
+}
+[data-playing] [data-contrib-hint] {
+  visibility: hidden;
+}
+
+/* The grid filling in (motion/scroll.ts, grids): data-hidden holds every square back as a
+   small empty cell; data-revealing lets each one go after its own delay (--d), popping up
+   first and taking its colour a moment later. */
+[data-contrib][data-hidden] .contrib-cell {
+  opacity: 0;
+  scale: 0.2;
+  background: var(--ln);
+  box-shadow: none;
+  animation: none;
+}
+[data-contrib][data-hidden] :is([data-month], [data-contrib-hint]) {
+  opacity: 0;
+  translate: 0 6px;
+}
+[data-contrib][data-revealing] .contrib-cell {
+  transition:
+    opacity 0.3s ease var(--d, 0s),
+    scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s),
+    background-color 0.5s ease calc(var(--d, 0s) + 0.25s);
+}
+[data-contrib][data-revealing] :is([data-month], [data-contrib-hint]) {
+  transition:
+    opacity 0.5s ease var(--d, 0s),
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+
+/* The snake game (components/snake/play.ts). Ink, not the accent, so it stands out from
+   the busiest days. Eaten cells turn empty, leaving a trail. */
+.contrib-cell[data-eaten] {
+  background: var(--ln);
+}
+.contrib-cell[data-s] {
+  background: color-mix(in oklab, var(--ink) 85%, var(--ln));
+}
+.contrib-cell[data-s="head"] {
+  background: var(--ink);
+}
+[data-playing] [data-contrib-caption] {
+  visibility: hidden;
+}
+[data-contrib-game] {
+  visibility: hidden;
+}
+[data-playing] [data-contrib-game] {
+  visibility: visible;
+}
+/* A bitten-off piece flashes in the accent and fades back to floor */
+@keyframes contrib-bite {
+  from {
+    background: #ff4d2e;
+  }
+}
+.contrib-cell[data-bite] {
+  animation: contrib-bite 0.3s ease-out;
+}
+/* Eaten cells growing back at the end of a game */
+@keyframes contrib-regrow {
+  from {
+    scale: 0.2;
+  }
+}
+.contrib-cell[data-regrow] {
+  animation: contrib-regrow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 /* Custom cursor (components/cursor.tsx), switched on only for a mouse or trackpad.
    JavaScript moves the dot with --px/--py and the ring with --rx/--ry; sizes and
    colours change here, by data-state. It's a popover, so it also shows above the menu. */
@@ -444,11 +575,16 @@ html.lenis body {
   .drop,
   .spin-slow,
   .marquee,
-  .pulse {
+  .pulse,
+  .contrib-cell.contrib-play,
+  .contrib-cell[data-bite],
+  .contrib-cell[data-regrow] {
     animation: none;
   }
   .roll > span,
-  .btn-fill::before {
+  .btn-fill::before,
+  .contrib-cell.contrib-play,
+  .contrib-cell[data-none] {
     transition: none;
   }
   html {

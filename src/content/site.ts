@@ -75,6 +75,44 @@ export const site = {
     pipeline: ["request", "retrieve", "llm", "validate", "response"],
     pipelineHighlight: "llm",
     principles: ["Thin LLM, thick harness", "Document first", "Simpler wins", "Test prompts like code"],
+
+    // The contributions grid at the bottom of About, and the snake game hidden in today's cell.
+    // {placeholders} are filled in by the code.
+    contributions: {
+      // Every account's day-by-day counts are added together into one grid. The work
+      // accounts give per-day numbers only: no repo or project names reach the site.
+      // GitHub needs GITHUB_TOKEN on the server. GitLab needs nothing, but only counts work in
+      // private projects while "Include private contributions on my profile" is on there.
+      accounts: { github: ["Hriday2406", "Hriday24"], gitlab: ["hridayidigizen"] },
+      caption: "{total} contributions in the last year · {days} active days · {weeks}",
+      everyWeek: "every week of the year",
+      someWeeks: "{active} of {all} weeks",
+      // By which hosts made it in: if one fails, the grid shows the other for that day.
+      sources: {
+        both: "GitHub + GitLab, personal and work, combined",
+        github: "Personal + work GitHub, combined",
+        gitlab: "Work GitLab",
+      },
+      // Under today's square, for visitors with a mouse or trackpad.
+      hint: "click today's square to play snake",
+      game: {
+        label: "Play a {s}-second snake game on this grid",
+        started: "Game started. Arrow keys to move, Escape to end.",
+        status: "{time} · {n} contributions eaten · esc to end",
+        bite: "merge conflict −{s}s",
+        regrow: "committing them back…",
+        newBest: "new best",
+        // Chosen by the share of the year's contributions eaten.
+        endings: {
+          none: "You didn't eat anything. Thanks, I guess.",
+          few: "{n} contributions. I barely noticed.",
+          months: "{n} contributions. That's everything I did from {from} to {to}.",
+          month: "{n} contributions. That's everything I did in {month}.",
+          most: "{p}% of my year. Please stop.",
+          all: "You ate my entire year. Respect. Now give it back.",
+        },
+      },
+    },
   },
 
   path: {

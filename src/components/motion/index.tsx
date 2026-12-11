@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, reducedMotion, ScrollTrigger, setLenis } from "@/lib/gsap";
 import { hero } from "./hero";
-import { counters, curves, headings, lines, reveals, timeline, words } from "./scroll";
+import { counters, curves, grids, headings, lines, reveals, timeline, words } from "./scroll";
 import { fills, magnetic } from "./pointer";
 import { marquee } from "./marquee";
 
@@ -18,12 +18,13 @@ import { marquee } from "./marquee";
  * - data-draw    : a vertical line draws itself as you scroll
  * - data-curve   : a section's bulging bottom edge flattens as you scroll
  * - data-count   : a number counts up
+ * - data-contrib : the contributions grid fills in, in a wave that ends on today
  * - data-tl-*    : timeline entries (card, connector, dot, year)
  * - data-marquee : the ticker bands' speed and direction ("-1" runs against the scroll)
  * - data-magnetic: leans towards the pointer
  * - .btn-fill    : colour floods in from where the pointer entered
  * - data-hero    : the hero (pinning, spotlight, name effects)
- * The custom cursor, menu and project list run their own effects.
+ * The custom cursor, menu, project list and snake game run their own effects.
  * Nothing here runs when the visitor asks for reduced motion.
  */
 type Cleanup = () => void;
@@ -46,7 +47,7 @@ export function Motion() {
         if (cleanup) cleanups.push(cleanup);
       });
     // Tweens, ScrollTriggers and SplitTexts made inside the context are undone with it.
-    const ctx = gsap.context(() => run([hero, headings, words, reveals, lines, curves, counters, timeline, marquee]));
+    const ctx = gsap.context(() => run([hero, headings, words, reveals, lines, curves, counters, grids, timeline, marquee]));
     run([magnetic, fills]);
 
     // Fonts and images change heights, so measure the triggers again once they're in.

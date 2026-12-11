@@ -1,0 +1,107 @@
+// The contributions grid at the bottom of About: a year of commits, reviews and issues from
+// every account in site.ts, added together. Today's cell starts the snake game
+// (components/snake). Rendered on the server; only today's cell has any JavaScript.
+
+import { Fragment } from "react";
+import { site } from "@/content/site";
+import type { Contributions as Data, Day } from "@/lib/contributions";
+import { fill, formatCount } from "@/lib/template";
+import { Trigger } from "@/components/snake/trigger";
+
+/** Weeks shown below 640px, the most recent ones. */
+const PHONE_WEEKS = 26;
+
+const cellProps = (day: Day | null, x: number, y: number) =>
+  day
+    ? { className: "contrib-cell", "data-x": x, "data-y": y, "data-n": day.count, "data-level": day.level, "data-date": day.date }
+    : { className: "contrib-cell", "data-x": x, "data-y": y, "data-none": "" };
+
+export function Contributions({ data }: { data: Data }) {
+  const copy = site.about.contributions;
+  const weeks = data.weeks.length;
+  const phoneHidden = (w: number) => (w < weeks - PHONE_WEEKS ? "max-sm:hidden" : "");
+
+  // Today is the newest day: the last one in the last column.
+  const todayY = data.weeks[weeks - 1].findLastIndex((day) => day !== null);
+
+  // Split at its " · " so a narrow screen wraps it between parts, never inside one.
+  // {total} is left in place here and becomes the number that counts up.
+  const captionParts = fill(copy.caption, {
+    days: formatCount(data.activeDays),
+    weeks: data.activeWeeks === weeks ? copy.everyWeek : fill(copy.someWeeks, { active: data.activeWeeks, all: weeks }),
+  }).split(" · ");
+  const { label, ...game } = copy.game;
+  const sources = data.hosts.length > 1 ? copy.sources.both : copy.sources[data.hosts[0]];
+
+  return (
+    <div data-contrib className="mt-[clamp(8px,3vw,40px)] min-w-0 basis-full">
+      <div data-reveal className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 font-mono text-[12px] tracking-[0.04em] text-mu sm:text-[13px]">
+        {/* The caption, and the game's status line in the same place while it's played */}
+        <div className="grid">
+          <p data-contrib-caption className="[grid-area:1/1]">
+            {captionParts.map((part, i) => {
+              const [before, after] = part.split("{total}");
+              return (
+                <Fragment key={part}>
+                  {i > 0 && " · "}
+                  <span className="whitespace-nowrap">
+                    {before}
+                    {after !== undefined && (
+                      <>
+                        <span data-count={data.total}>{formatCount(data.total)}</span>
+                        {after}
+                      </>
+                    )}
+                  </span>
+                </Fragment>
+              );
+            })}
+          </p>
+          <p data-contrib-game aria-hidden="true" className="[grid-area:1/1]" />
+        </div>
+        <p>{sources}</p>
+        <p data-contrib-live aria-live="polite" className="sr-only" />
+      </div>
+
+      <div aria-hidden="true" className="mb-2 flex gap-[2px] font-mono text-[11px] text-mu sm:gap-[3px]">
+        {data.weeks.map((_, w) => {
+          const month = data.months.find((m) => m.week === w);
+          return (
+            <span key={w} className={`relative h-4 min-w-0 flex-1 ${phoneHidden(w)}`}>
+              {month && (
+                <span data-month className="absolute top-0 left-0 whitespace-nowrap">
+                  {month.label}
+                </span>
+              )}
+            </span>
+          );
+        })}
+      </div>
+
+      <div data-grid className="flex gap-[2px] sm:gap-[3px]">
+        {data.weeks.map((week, x) => (
+          <div key={x} data-week className={`flex min-w-0 flex-1 flex-col gap-[2px] sm:gap-[3px] ${phoneHidden(x)}`}>
+            {week.map((day, y) =>
+              x === weeks - 1 && y === todayY ? (
+                <Trigger key={y} cell={cellProps(day, x, y)} label={label} copy={game} />
+              ) : (
+                <span key={y} {...cellProps(day, x, y)} />
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Points up at today's column: the arrow sits in a box one column wide. Only with a
+          mouse or trackpad, like the game itself. */}
+      <p
+        aria-hidden="true"
+        data-contrib-hint
+        className="mt-3 hidden items-center justify-end gap-1.5 font-mono text-[12px] tracking-[0.04em] text-act [@media(hover:hover)_and_(pointer:fine)]:flex"
+      >
+        {copy.hint}
+        <span className="text-center text-[14px] leading-none w-[calc((100%-50px)/26)] sm:w-[calc((100%-156px)/53)]">↑</span>
+      </p>
+    </div>
+  );
+}

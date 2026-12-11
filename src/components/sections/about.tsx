@@ -1,8 +1,12 @@
 import { site } from "@/content/site";
+import { getContributions } from "@/lib/contributions";
 import { Rich } from "@/lib/rich";
+import { Contributions } from "./contributions";
 
-export function About() {
+export async function About() {
   const { about } = site;
+  // null when there's no GitHub token or the fetch failed during a build: the grid is left out.
+  const contributions = await getContributions();
   return (
     // A rounded sheet that slides up over the pinned hero.
     <section
@@ -46,6 +50,8 @@ export function About() {
             {about.principles.join(" · ")}
           </p>
         </div>
+
+        {contributions && <Contributions data={contributions} />}
       </div>
     </section>
   );
