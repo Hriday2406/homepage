@@ -95,7 +95,7 @@ export function Hero() {
             className={`${pill} bg-ac text-on [--fill:var(--color-ink)] hover:text-pg`}
             style={delay(0.95)}
           >
-            <Roll hover="See my work ↓">See my work</Roll>
+            <Roll center hover="See my work ↓">See my work</Roll>
           </a>
           <a
             href="#contact"
@@ -103,10 +103,10 @@ export function Hero() {
             className={`${pill} border-2 border-ink text-ink [--fill:var(--color-ink)] hover:text-pg`}
             style={delay(1.03)}
           >
-            <Roll hover="Contact →">Contact</Roll>
+            <Roll center hover="Contact →">Contact</Roll>
           </a>
           <a href="/resume" data-magnetic="0.3" className={`${pill} border border-ol text-ink [--fill:var(--color-ink)] hover:text-pg`} style={delay(1.11)}>
-            <Roll hover="Resume ↗">Resume</Roll>
+            <Roll center hover="Resume ↗">Resume</Roll>
           </a>
         </div>
       </div>

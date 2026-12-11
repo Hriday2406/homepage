@@ -3,10 +3,22 @@ import type { ReactNode } from "react";
 /**
  * Text that rolls up to a second copy when its link or button is hovered or focused.
  * The copy can differ, e.g. gain an arrow; the box is as wide as the wider of the two.
+ * `center` centres both copies in that box, for buttons, so the shorter one doesn't
+ * leave a gap on one side.
  */
-export function Roll({ children, hover, className = "" }: { children: ReactNode; hover?: ReactNode; className?: string }) {
+export function Roll({
+  children,
+  hover,
+  center = false,
+  className = "",
+}: {
+  children: ReactNode;
+  hover?: ReactNode;
+  center?: boolean;
+  className?: string;
+}) {
   return (
-    <span className={`roll ${className}`}>
+    <span className={`roll ${center ? "justify-items-center" : ""} ${className}`}>
       <span className="roll-a">{children}</span>
       <span className="roll-b" aria-hidden="true">
         {hover ?? children}
