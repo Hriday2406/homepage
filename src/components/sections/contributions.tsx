@@ -7,6 +7,7 @@ import { site } from "@/content/site";
 import type { Contributions as Data, Day } from "@/lib/contributions";
 import { fill, formatCount } from "@/lib/template";
 import { Trigger } from "@/components/snake/trigger";
+import { GridTip } from "./contributions-tip";
 
 /** Weeks shown below 640px, the most recent ones. */
 const PHONE_WEEKS = 26;
@@ -34,7 +35,8 @@ export function Contributions({ data }: { data: Data }) {
   const sources = data.hosts.length > 1 ? copy.sources.both : copy.sources[data.hosts[0]];
 
   return (
-    <div data-contrib className="mt-[clamp(8px,3vw,40px)] min-w-0 basis-full">
+    <div data-contrib className="relative mt-[clamp(8px,3vw,40px)] min-w-0 basis-full">
+      <GridTip copy={copy.tip} />
       <div data-reveal className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 font-mono text-[12px] tracking-[0.04em] text-mu sm:text-[13px]">
         {/* The caption, and the game's status line in the same place while it's played */}
         <div className="grid">

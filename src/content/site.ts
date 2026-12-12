@@ -99,6 +99,8 @@ export const site = {
       },
       // Under today's square, for visitors with a mouse or trackpad.
       hint: "click today's square to play snake",
+      // The card shown on hovering a day with any activity: its date and total.
+      tip: { total: "{n} contributions", one: "1 contribution" },
       game: {
         label: "Play a {s}-second snake game on this grid",
         started: "Game started. Arrow keys to move, Escape to end.",

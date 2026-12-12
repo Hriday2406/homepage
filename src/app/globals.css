@@ -428,6 +428,14 @@
   border-radius: 3px;
   background: var(--ln);
 }
+/* A day with activity, under the pointer, while its card shows (GridTip) */
+:where([data-contrib]:not([data-playing])) .contrib-cell[data-n]:not([data-n="0"], .contrib-play):hover {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+}
+[data-playing] [data-contrib-tip] {
+  opacity: 0;
+}
 .contrib-cell[data-level="1"] {
   background: color-mix(in oklab, #ff4d2e 30%, var(--ln));
 }
