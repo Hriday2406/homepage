@@ -13,7 +13,7 @@ import { site, workTotal } from "@/content/site";
 import { getLenis, gsap, reducedMotion, scrollToHash } from "@/lib/gsap";
 import { CopyEmail, LocalTime } from "./sections/contact";
 import { ThemeToggle } from "./theme";
-import { Roll } from "./ui";
+import { Backdrop, Roll } from "./ui";
 
 // Shared by the floating button and the close button, so one sits exactly over the other.
 const spot = "fixed top-6 right-5 sm:right-8 lg:top-7 lg:right-12";
@@ -31,6 +31,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // What {n} stands for in each menu note (site.ts, nav).
 const counts: Record<string, number> = { "#work": workTotal, "#projects": site.projects.items.length };
 const note = (link: (typeof site.nav)[number]) => link.note.replace("{n}", String(counts[link.href] ?? ""));
+
+// Ripples round the close button inside the open menu: radius and strength, fainter further
+// out. The svg is 1800 wide, so its centre (900, 900) is where the button is.
+const RIPPLES = [
+  { r: 80, opacity: 0.09 },
+  { r: 160, opacity: 0.08 },
+  { r: 260, opacity: 0.07 },
+  { r: 380, opacity: 0.06 },
+  { r: 520, opacity: 0.05 },
+  { r: 680, opacity: 0.04 },
+  { r: 860, opacity: 0.035 },
+];
 
 const metaLabel = "mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase";
 
@@ -114,6 +126,7 @@ export function Menu() {
 
   const bars = () => (barsRef.current ? Array.from(barsRef.current.children) : []);
   const rises = () => itemsRef.current?.querySelectorAll("[data-rise]") ?? [];
+  const ripples = () => panelRef.current?.querySelectorAll("[data-ripple]") ?? [];
 
   // The circle's centre (the close button, which sits where the menu button does) and
   // the radius that just covers the panel's far corner, as clip-path circles.
@@ -161,7 +174,14 @@ export function Menu() {
         0,
       )
       .fromTo(rises(), { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: "expo.out" }, 0.3)
-      .fromTo(metaRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.55);
+      .fromTo(metaRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.55)
+      // The ripples spread out from the button behind the growing circle, innermost first.
+      .fromTo(
+        ripples(),
+        { scale: 0.8, opacity: 0 },
+        { scale: 1, opacity: 1, svgOrigin: "900 900", duration: 1.1, stagger: 0.05, ease: "expo.out" },
+        0.1,
+      );
   };
 
   const closeMenu = () => {
@@ -285,7 +305,20 @@ export function Menu() {
 
         <div ref={backdropRef} aria-hidden="true" onClick={closeMenu} className="absolute inset-0 bg-black/60" />
 
-        <div ref={panelRef} className="absolute inset-y-0 right-0 flex w-full flex-col bg-dk md:w-[min(620px,52vw)]">
+        <div ref={panelRef} className="absolute inset-y-0 right-0 isolate flex w-full flex-col bg-dk md:w-[min(620px,52vw)]">
+          {/* The site's drafting look (menu-bg: column lines and a warm glow by the button, plus
+              grain) and ripples centred on the close button, which the panel opens out of. The
+              ripples' anchor sits at the button's centre: 24px into the 48px button from spot. */}
+          <Backdrop>
+            <div className="menu-bg grain absolute inset-0" />
+            <div className="absolute top-12 right-11 sm:right-14 lg:top-[52px] lg:right-[72px]">
+              <svg viewBox="0 0 1800 1800" fill="none" stroke="#ede7dc" className="absolute top-0 left-0 size-[1800px] -translate-x-1/2 -translate-y-1/2">
+                {RIPPLES.map(({ r, opacity }) => (
+                  <circle key={r} data-ripple cx="900" cy="900" r={r} strokeOpacity={opacity} />
+                ))}
+              </svg>
+            </div>
+          </Backdrop>
           {/* Beside the close button: 48px for it plus a 12px gap, from the same right edge (spot) */}
           <ThemeToggle className="absolute top-6 right-[80px] sm:right-[104px] lg:top-7 lg:right-[120px]" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-28 pb-10 lg:pt-[max(7rem,16vh)] sm:px-10 lg:px-14">

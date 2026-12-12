@@ -63,6 +63,10 @@ export const site = {
     tagline: "Full-stack engineer building production AI systems, and the apps around them.",
     roles: "AI systems · Mobile · Platform",
     badge: "TECH LEAD • RETAILONE.AI • NOIDA •",
+    // Drafting notes in the hero's bottom corners: where I am, and this page as sheet 00 of
+    // the five numbered sections.
+    coordinates: "28.5355° N · 77.3910° E",
+    sheet: "Sheet 00 / 05",
   },
 
   about: {

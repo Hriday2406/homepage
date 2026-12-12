@@ -141,8 +141,34 @@
     background-color: var(--pg);
     background-image:
       radial-gradient(640px 420px at 28% 62%, var(--glow), transparent 70%),
+      radial-gradient(520px 340px at 82% 18%, var(--glow), transparent 70%),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 100% 100%, calc(100% / 6) 100%;
+    background-size:
+      100% 100%,
+      100% 100%,
+      calc(100% / 6) 100%;
+  }
+  /* A drafting cross, centred on its spot: two 1px strokes in the current colour */
+  .hero-cross {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    translate: -50% -50%;
+    background:
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+  /* The accent crosses inside the spotlight, shown only in a circle around the pointer
+     (--x/--y, set on the spotlight by motion/hero.ts) */
+  .hero-lit {
+    mask-image: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), #000, transparent 75%);
+  }
+  /* A ruler along the hero's bottom edge: a short tick every 16px, a longer one every 80px */
+  .hero-ruler {
+    height: 12px;
+    background:
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 16px) bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 80px) bottom / 100% 12px no-repeat;
   }
   .grain::after {
     content: "";
@@ -195,6 +221,16 @@
     background-size:
       100% 100%,
       calc(100% / 6) 100%;
+  }
+  /* The open menu's backdrop: the hero's column lines (four across the panel) and a warm
+     glow by the close button, fixed to the dark values as the panel is always dark */
+  .menu-bg {
+    background-image:
+      radial-gradient(420px 320px at 100% 0%, rgba(255, 107, 79, 0.1), transparent 70%),
+      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      25% 100%;
   }
   /* The circles around "Let's talk." fade out before the footer links */
   .contact-rings {

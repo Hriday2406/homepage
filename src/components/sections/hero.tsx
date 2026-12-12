@@ -16,6 +16,26 @@ const letters = (text: string, from: number) =>
     </span>
   ));
 
+// Drafting crosses where the column lines (every sixth of the width) meet three guide
+// rows, as [column, row %]. The middle row only at the outer columns, so none sits behind
+// the name.
+const CROSSES = [
+  ...[1, 2, 3, 4, 5].map((c) => [c, 14]),
+  [1, 50],
+  [5, 50],
+  ...[1, 2, 3, 4, 5].map((c) => [c, 86]),
+];
+
+function Crosses({ className }: { className: string }) {
+  return (
+    <div className={`absolute inset-0 ${className}`}>
+      {CROSSES.map(([c, r]) => (
+        <span key={`${c}-${r}`} className="hero-cross" style={{ left: `${(c / 6) * 100}%`, top: `${r}%` }} />
+      ))}
+    </div>
+  );
+}
+
 const pill =
   "btn-fill rise inline-flex min-h-[52px] items-center rounded-full px-8 text-[15px] font-medium uppercase tracking-[0.04em] transition-colors";
 
@@ -24,7 +44,20 @@ export function Hero() {
   return (
     <section id="top" data-hero className="hero-bg grain relative isolate flex min-h-svh flex-col overflow-hidden">
       <Header />
-      <div data-spotlight aria-hidden="true" className="spotlight pointer-events-none absolute inset-0 z-[1]" />
+      {/* Blueprint marks: crosses on the column lines, a ruler along the bottom edge and notes
+          in the corners. The spotlight holds an accent copy of the crosses, masked to a circle
+          around the pointer, so the ones nearby light up as it passes. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]">
+        <Crosses className="text-ink/20" />
+        <div className="hero-ruler absolute inset-x-0 bottom-0 text-ink/15" />
+        <div className="absolute inset-x-0 bottom-7 mx-auto hidden max-w-[1280px] justify-between px-5 font-mono text-[11px] tracking-[0.14em] text-mu uppercase opacity-70 sm:flex sm:px-8 lg:px-12">
+          <span>{site.hero.coordinates}</span>
+          <span>{site.hero.sheet}</span>
+        </div>
+      </div>
+      <div data-spotlight aria-hidden="true" className="spotlight pointer-events-none absolute inset-0 z-[1]">
+        <Crosses className="hero-lit text-ac" />
+      </div>
 
       <div
         data-hero-inner
