@@ -41,7 +41,8 @@ export default function Home() {
         <Ticker />
         <Projects />
       </main>
-      <Curve curve="fill-pg" base="bg-dk" />
+      {/* No base colour: the footer runs up behind this curve, so its background shows round the bulge */}
+      <Curve curve="fill-pg" base="bg-transparent" />
       <Contact />
     </>
   );

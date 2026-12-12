@@ -1,11 +1,15 @@
 import { site } from "@/content/site";
 import { Rich } from "@/lib/rich";
-import { Roll } from "../ui";
+import { Backdrop, Roll } from "../ui";
 
 export function Path() {
   const { path } = site;
   return (
-    <section id="path" className="overflow-x-clip bg-dk text-dtx">
+    <section id="path" className="relative isolate overflow-x-clip bg-dk text-dtx">
+      {/* Contour lines, like a trail map, drifting a little slower than the page */}
+      <Backdrop className="contours-mask">
+        <div data-parallax="0.15" className="contours absolute inset-x-0 -inset-y-[20%]" />
+      </Backdrop>
       <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(24px,4vw,64px)] sm:px-8 lg:px-12">
         <p data-reveal className="eyebrow mb-5 text-center text-acd">
           {path.label}

@@ -13,6 +13,31 @@ export function Work() {
     <section id="work" className="relative bg-pg">
       {/* Carries the timeline's line on into this section */}
       <span aria-hidden="true" data-draw className="absolute top-0 left-9 h-24 w-px bg-ac lg:left-1/2 lg:h-[104px]" />
+
+      {/* The months from intern to Tech Lead, in the left margin, filling as you read down the
+          section (data-ruler). It stays in view while the section scrolls past, so it can't
+          sit in an overflow-hidden Backdrop. Only where the margin is wide enough for it. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[calc((100%-1280px)/2+48px)] justify-center min-[1400px]:flex">
+        <div
+          data-ruler
+          className="sticky top-[20vh] flex h-[60vh] flex-col items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-mu uppercase"
+        >
+          <span>{work.ruler.from}</span>
+          <div className="relative w-4 flex-1">
+            <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink/15" />
+            <span data-ruler-fill className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 origin-top bg-ac" style={{ transform: "scaleY(0)" }} />
+            {Array.from({ length: work.ruler.months + 1 }, (_, i) => (
+              <span
+                key={i}
+                data-tick
+                className="absolute left-1/2 h-px w-2 -translate-x-1/2 bg-ink/25 transition-[width,background-color] duration-300 data-on:w-3.5 data-on:bg-ac"
+                style={{ top: `${(i / work.ruler.months) * 100}%` }}
+              />
+            ))}
+          </div>
+          <span>{work.ruler.to}</span>
+        </div>
+      </div>
       <div className="relative mx-auto max-w-[1280px] px-5 pt-[clamp(120px,12vw,180px)] pb-[clamp(56px,6vw,96px)] sm:px-8 lg:px-12">
         <p data-reveal className="eyebrow mb-5 text-center text-act">
           {work.label}

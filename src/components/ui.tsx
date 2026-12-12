@@ -33,6 +33,9 @@ export function Roll({
  */
 export const curvePath = (depth: number) => `M0 0H100Q50 ${depth * 2} 0 0Z`;
 
+/** Just the curved edge of the same bulge, for the line drawn along it. */
+export const edgePath = (depth: number) => `M0 0Q50 ${depth * 2} 100 0`;
+
 /**
  * The bulging bottom edge of a section, which flattens as you scroll past it
  * (motion/scroll.ts, curves). `curve` fills the bulge with the colour of the section
@@ -44,9 +47,25 @@ export function Curve({ curve = "fill-pg", base = "bg-dk" }: { curve?: string; b
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className={`relative z-10 block h-[clamp(64px,9vw,140px)] w-full ${base} ${curve}`}
+      className={`relative z-10 block h-(--curve-h) w-full ${base} ${curve}`}
     >
       <path data-curve d={curvePath(100)} />
+      {/* A hairline along the edge, so the bulge still reads where its colour is close to the
+          section below (dark theme). Kept 1px wide however the svg is stretched. */}
+      <path data-curve-edge d={edgePath(100)} fill="none" vectorEffect="non-scaling-stroke" className="stroke-ln" />
     </svg>
+  );
+}
+
+/**
+ * A section's background graphic: behind everything in the section, never clickable, and
+ * hidden from screen readers. The section needs `relative isolate`, so the layer sits above
+ * the section's own background but below its content, and stays inside it.
+ */
+export function Backdrop({ className = "", children }: { className?: string; children?: ReactNode }) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden ${className}`}>
+      {children}
+    </div>
   );
 }

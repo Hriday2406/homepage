@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { site } from "@/content/site";
 import { Rich } from "@/lib/rich";
-import { Roll } from "../ui";
+import { Backdrop, Roll } from "../ui";
 
 function formatTime() {
   return new Intl.DateTimeFormat("en-IN", {
@@ -66,10 +66,51 @@ export function CopyEmail() {
 
 const footLabel = "mb-3 font-mono text-xs tracking-[0.14em] text-dmu uppercase";
 
+/** The circles around "Let's talk.": radius and strength, a little fainter the further out they are. */
+const RINGS = [
+  { r: 130, opacity: 0.08 },
+  { r: 210, opacity: 0.075 },
+  { r: 300, opacity: 0.07 },
+  { r: 400, opacity: 0.065 },
+  { r: 510, opacity: 0.06 },
+  { r: 630, opacity: 0.055 },
+];
+
 export function Contact() {
   const { contact } = site;
   return (
-    <footer id="contact" className="relative z-10 bg-dk text-dtx">
+    // The page ends the way it began: the hero's column lines, glow and grain, plus circles
+    // spreading out from the heading. The footer runs up behind the curve above it (by the
+    // curve's height, --curve-h, padded back down), so all of that reaches the bulge's edge;
+    // it sits just under the curve (z-[5]) so the bulge stays on top.
+    <footer id="contact" className="relative isolate z-[5] -mt-(--curve-h) overflow-hidden bg-dk pt-(--curve-h) text-dtx">
+      <Backdrop>
+        <div className="contact-bg grain absolute inset-0" />
+        {/* Centred on the heading: the curve's height, the top padding, the label's line and gap
+            (40px), then half the heading's height (its size × 0.95 line height ÷ 2). Drawn in
+            once (data-rings). */}
+        <svg
+          data-rings
+          viewBox="0 0 1400 1400"
+          fill="none"
+          stroke="#ede7dc"
+          className="contact-rings absolute top-[calc(var(--curve-h)_+_clamp(32px,5vw,80px)_+_40px_+_clamp(64px,10vw,152px)_*_0.475)] left-1/2 aspect-square w-[min(1400px,260vw)] -translate-x-1/2 -translate-y-1/2"
+        >
+          {RINGS.map(({ r, opacity }) => (
+            <circle
+              key={r}
+              cx="700"
+              cy="700"
+              r={r}
+              strokeOpacity={opacity}
+              vectorEffect="non-scaling-stroke"
+              pathLength={1}
+              strokeDasharray="1 1"
+              transform="rotate(-90 700 700)"
+            />
+          ))}
+        </svg>
+      </Backdrop>
       <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(32px,5vw,80px)] pb-[clamp(56px,6vw,96px)] text-center sm:px-8 lg:px-12">
         <p data-reveal className="eyebrow mb-5 text-acd">
           {contact.label}

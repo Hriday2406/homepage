@@ -4,6 +4,8 @@
 
 /* Light (cream) theme */
 :root {
+  /* Height of a section's curved bottom edge (Curve in ui.tsx); the footer tucks up behind the last one */
+  --curve-h: clamp(72px, 10vw, 170px);
   --pg: #f3eee5;
   --ink: #0e0d0b;
   --tx: #1a1816;
@@ -150,6 +152,53 @@
     background-image: url("/noise.svg");
     opacity: var(--grain-opacity);
     mix-blend-mode: var(--grain-blend);
+  }
+
+  /* Path's contour lines (scripts/contours.mjs draws the tile). The tile repeats, so the
+     layer can run past the section's edges for the parallax. The mask fades them out under
+     the heading and in a strip around the timeline's line and years. */
+  .contours {
+    background: url("/backgrounds/contours.svg") 0 0 / 1200px 1200px repeat;
+    opacity: 0.1;
+    will-change: transform;
+  }
+  .contours-mask {
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 360px),
+      linear-gradient(
+        to right,
+        #000 calc(50% - 280px),
+        transparent calc(50% - 150px),
+        transparent calc(50% + 150px),
+        #000 calc(50% + 280px)
+      );
+    mask-composite: intersect;
+  }
+  /* On narrower screens the timeline runs down the left, so the strip moves there */
+  @media (width < 64rem) {
+    .contours {
+      opacity: 0.06;
+    }
+    .contours-mask {
+      mask-image:
+        linear-gradient(to bottom, transparent 0, #000 280px),
+        linear-gradient(to right, transparent 0 96px, #000 180px);
+    }
+  }
+
+  /* Contact closes the page the way the hero opens it: the same column lines and a warm
+     glow, but fixed to the dark values, as this section is dark in both themes. */
+  .contact-bg {
+    background-image:
+      radial-gradient(720px 460px at 50% 34%, rgba(255, 107, 79, 0.1), transparent 70%),
+      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      calc(100% / 6) 100%;
+  }
+  /* The circles around "Let's talk." fade out before the footer links */
+  .contact-rings {
+    mask-image: linear-gradient(to bottom, #000 52%, transparent 76%);
   }
 
   /* Text that rolls up to a second copy on hover: <Roll> in components/ui.tsx */

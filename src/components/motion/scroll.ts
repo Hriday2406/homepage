@@ -2,7 +2,7 @@
 
 import { finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { formatCount } from "@/lib/template";
-import { curvePath } from "@/components/ui";
+import { curvePath, edgePath } from "@/components/ui";
 
 const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 
@@ -105,16 +105,22 @@ export function lines() {
  */
 export function curves() {
   const paths = gsap.utils.toArray<SVGPathElement>("path[data-curve]");
+  // How far it flattens, as a share of its full depth: it stays visibly curved throughout.
+  const FLATTEST = 40;
+  const draw = (path: SVGPathElement, depth: number) => {
+    path.setAttribute("d", curvePath(depth));
+    path.parentElement?.querySelector("[data-curve-edge]")?.setAttribute("d", edgePath(depth));
+  };
   paths.forEach((path) => {
     const depth = { v: 100 };
     gsap.to(depth, {
-      v: 0,
+      v: FLATTEST,
       ease: "none",
       scrollTrigger: { trigger: path.closest("svg"), start: "top bottom", end: "bottom top", scrub: true },
-      onUpdate: () => path.setAttribute("d", curvePath(depth.v)),
+      onUpdate: () => draw(path, depth.v),
     });
   });
-  return () => paths.forEach((path) => path.setAttribute("d", curvePath(100)));
+  return () => paths.forEach((path) => draw(path, 100));
 }
 
 /** data-count="10": the number counts up from zero the first time it's seen, with thousands separators. */

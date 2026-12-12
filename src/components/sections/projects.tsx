@@ -319,11 +319,44 @@ function MobileCards({ projects }: { projects: Project[] }) {
   );
 }
 
+/** Circumference of the stamp's text ring (r 96), so the words fill it exactly once. */
+const STAMP_RING = 2 * Math.PI * 96;
+
+/**
+ * A faint "SHIPPED" stamp in the empty space beside the heading, set like the hero's badge
+ * but never spinning on its own: it turns a little as the section passes (data-spin). It sits
+ * above the list, so the hover preview never meets it. Only on wide screens.
+ */
+function Stamp() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute top-[clamp(48px,6vw,112px)] right-12 hidden -rotate-12 text-ink opacity-[0.08] lg:block">
+      <svg data-spin="60" viewBox="0 0 240 240" className="size-[clamp(200px,17vw,240px)]">
+        <defs>
+          <path id="stamp-ring" d="M120,120 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0" />
+        </defs>
+        <circle cx="120" cy="120" r="116" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="120" cy="120" r="76" fill="none" stroke="currentColor" />
+        <text className="fill-current font-mono text-[17px] font-semibold uppercase">
+          <textPath href="#stamp-ring" textLength={STAMP_RING - 14} lengthAdjust="spacing">
+            Shipped ✦ Shipped ✦ Shipped ✦
+          </textPath>
+        </text>
+        {/* The star as a shape, so it sits exactly in the middle (a font's ✦ leans and rides its baseline) */}
+        <path
+          className="fill-current"
+          d="M120 97C121.6 113 127 118.4 143 120C127 121.6 121.6 127 120 143C118.4 127 113 121.6 97 120C113 118.4 118.4 113 120 97Z"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export function Projects() {
   const { projects } = site;
   return (
     <section id="projects" className="relative bg-pg">
-      <div className="mx-auto max-w-[1280px] px-5 py-[clamp(72px,9vw,140px)] sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1280px] px-5 py-[clamp(72px,9vw,140px)] sm:px-8 lg:px-12">
+        <Stamp />
         <p data-reveal className="eyebrow mb-5 text-act">
           {projects.label}
         </p>

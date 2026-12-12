@@ -183,6 +183,8 @@ export const site = {
       { value: "5", label: "Areas I work across" },
     ],
     totalLabel: "Things built or led",
+    // The ruler in the left margin: its ends, with a tick for each month between them.
+    ruler: { from: "Intern", to: "Tech lead", months: 10 },
     areas: [
       {
         title: "AI systems",
