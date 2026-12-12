@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Secrets (GITHUB_TOKEN for the contributions grid)
+.env
+.env.*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -25,3 +29,9 @@ dist-ssr
 
 public/fav.png
 public/fav.psd
+# Next.js
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.vercel

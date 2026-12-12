@@ -1,0 +1,683 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light (cream) theme */
+:root {
+  /* Height of a section's curved bottom edge (Curve in ui.tsx); the footer tucks up behind the last one */
+  --curve-h: clamp(72px, 10vw, 170px);
+  --pg: #f3eee5;
+  --ink: #0e0d0b;
+  --tx: #1a1816;
+  --tx2: #3d3830;
+  --mu: #5f584e;
+  --mu2: #6b6358;
+  --ln: #d6cfc3;
+  --chip: #c9c1b4;
+  --ol: #a59d90;
+  --nav: #efe9df;
+  --navb: rgba(17, 16, 14, 0.06);
+  --ph: #e4dccf;
+  --phb: #d0c7b8;
+  --grid: rgba(17, 16, 14, 0.045);
+  --glow: rgba(255, 120, 80, 0.1);
+  --dk: #151412;
+  --tkbg: #11100e;
+  --tktx: #ede7dc;
+  --act: #b8300f;
+  --grain-opacity: 0.12;
+  --grain-blend: multiply;
+}
+
+/* Dark theme (default) */
+.dark {
+  --pg: #12110f;
+  --ink: #f1ebe0;
+  --tx: #e6dfd3;
+  --tx2: #c9c1b4;
+  --mu: #a59d90;
+  --mu2: #9a9286;
+  --ln: #2c2925;
+  --chip: #3a3631;
+  --ol: #5a544b;
+  --nav: #1c1a17;
+  --navb: rgba(237, 231, 220, 0.08);
+  --ph: #2a2723;
+  --phb: #3a3631;
+  --grid: rgba(237, 231, 220, 0.045);
+  --glow: rgba(255, 107, 79, 0.1);
+  --dk: #0b0a09;
+  --tkbg: #f3eee5;
+  --tktx: #11100e;
+  --act: #ff6b4f;
+  --grain-opacity: 0.07;
+  --grain-blend: screen;
+}
+
+@theme inline {
+  --color-pg: var(--pg);
+  --color-ink: var(--ink);
+  --color-tx: var(--tx);
+  --color-tx2: var(--tx2);
+  --color-mu: var(--mu);
+  --color-mu2: var(--mu2);
+  --color-ln: var(--ln);
+  --color-chip: var(--chip);
+  --color-ol: var(--ol);
+  --color-nav: var(--nav);
+  --color-navb: var(--navb);
+  --color-ph: var(--ph);
+  --color-phb: var(--phb);
+  --color-dk: var(--dk);
+  --color-tkbg: var(--tkbg);
+  --color-tktx: var(--tktx);
+  --color-act: var(--act);
+
+  /* Accent, the same in both themes */
+  --color-ac: #ff4d2e;
+  --color-on: #11100e;
+  --color-acd: #ff6b4f;
+
+  /* Always-dark sections (path, contact) */
+  --color-dtx: #ede7dc;
+  --color-dhead: #e8e1d5;
+  --color-dmu: #a59d90;
+  --color-dnote: #c9c1b4;
+  --color-dcard: #1e1c19;
+  --color-dline: rgba(237, 231, 220, 0.1);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+@layer base {
+  html {
+    background: var(--pg);
+    color-scheme: light;
+    /* Keep the scrollbar's space while the menu freezes the page, so nothing jumps sideways */
+    scrollbar-gutter: stable;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--pg);
+    color: var(--tx);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: #ff4d2e;
+    color: #11100e;
+  }
+  :focus-visible {
+    outline: 2px solid #ff6b4f;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* The italic serif word inside headings */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Hero background: warm glow, column lines and film grain */
+  .hero-bg {
+    background-color: var(--pg);
+    background-image:
+      radial-gradient(640px 420px at 28% 62%, var(--glow), transparent 70%),
+      radial-gradient(520px 340px at 82% 18%, var(--glow), transparent 70%),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      calc(100% / 6) 100%;
+  }
+  /* A drafting cross, centred on its spot: two 1px strokes in the current colour */
+  .hero-cross {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    translate: -50% -50%;
+    background:
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+  /* The accent crosses inside the spotlight, shown only in a circle around the pointer
+     (--x/--y, set on the spotlight by motion/hero.ts) */
+  .hero-lit {
+    mask-image: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), #000, transparent 75%);
+  }
+  /* A ruler along the hero's bottom edge: a short tick every 16px, a longer one every 80px */
+  .hero-ruler {
+    height: 12px;
+    background:
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 16px) bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 80px) bottom / 100% 12px no-repeat;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("/noise.svg");
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+  }
+
+  /* Path's contour lines (scripts/contours.mjs draws the tile). The tile repeats, so the
+     layer can run past the section's edges for the parallax. The mask fades them out under
+     the heading and in a strip around the timeline's line and years. */
+  .contours {
+    background: url("/backgrounds/contours.svg") 0 0 / 1200px 1200px repeat;
+    opacity: 0.1;
+    will-change: transform;
+  }
+  .contours-mask {
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 360px),
+      linear-gradient(
+        to right,
+        #000 calc(50% - 280px),
+        transparent calc(50% - 150px),
+        transparent calc(50% + 150px),
+        #000 calc(50% + 280px)
+      );
+    mask-composite: intersect;
+  }
+  /* On narrower screens the timeline runs down the left, so the strip moves there */
+  @media (width < 64rem) {
+    .contours {
+      opacity: 0.06;
+    }
+    .contours-mask {
+      mask-image:
+        linear-gradient(to bottom, transparent 0, #000 280px),
+        linear-gradient(to right, transparent 0 96px, #000 180px);
+    }
+  }
+
+  /* Contact closes the page the way the hero opens it: the same column lines and a warm
+     glow, but fixed to the dark values, as this section is dark in both themes. */
+  .contact-bg {
+    background-image:
+      radial-gradient(720px 460px at 50% 34%, rgba(255, 107, 79, 0.1), transparent 70%),
+      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      calc(100% / 6) 100%;
+  }
+  /* The open menu's backdrop: the hero's column lines (four across the panel) and a warm
+     glow by the close button, fixed to the dark values as the panel is always dark */
+  .menu-bg {
+    background-image:
+      radial-gradient(420px 320px at 100% 0%, rgba(255, 107, 79, 0.1), transparent 70%),
+      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      25% 100%;
+  }
+  /* The circles around "Let's talk." fade out before the footer links */
+  .contact-rings {
+    mask-image: linear-gradient(to bottom, #000 52%, transparent 76%);
+  }
+
+  /* Text that rolls up to a second copy on hover: <Roll> in components/ui.tsx */
+  .roll {
+    display: inline-grid;
+    justify-items: start;
+    overflow: hidden;
+    vertical-align: top;
+  }
+  .roll > span {
+    grid-area: 1 / 1;
+    transition: translate 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  .roll-b {
+    translate: 0 110%;
+  }
+  :is(a, button):focus-visible .roll-a {
+    translate: 0 -110%;
+  }
+  :is(a, button):focus-visible .roll-b {
+    translate: 0 0;
+  }
+  @media (hover: hover) {
+    :is(a, button):hover .roll-a {
+      translate: 0 -110%;
+    }
+    :is(a, button):hover .roll-b {
+      translate: 0 0;
+    }
+  }
+
+  /* A colour that floods a button from wherever the pointer came in. Set --fill;
+     Motion moves --fx/--fy to the pointer. Without JavaScript it grows from the middle. */
+  .btn-fill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-fill::before {
+    content: "";
+    position: absolute;
+    left: var(--fx, 50%);
+    top: var(--fy, 50%);
+    z-index: -1;
+    width: 300%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: var(--fill, var(--color-ink));
+    translate: -50% -50%;
+    scale: 0;
+    transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .btn-fill:focus-visible::before {
+    scale: 1;
+  }
+  @media (hover: hover) {
+    .btn-fill:hover::before {
+      scale: 1;
+    }
+  }
+
+  /* Hover spotlight in the hero */
+  .spotlight {
+    background: radial-gradient(560px circle at var(--x, 50%) var(--y, 50%), rgba(255, 77, 46, 0.08), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .spotlight[data-lit] {
+    opacity: 1;
+    transition-duration: 0.4s;
+  }
+
+  /* Headings (data-split) clip their letters at each word while they rise into place.
+     The padding leaves room for descenders and the italic's overhang. */
+  .split-word {
+    overflow: clip;
+    padding: 0.05em 0.08em 0.2em;
+    margin: -0.05em -0.08em -0.2em;
+  }
+}
+
+/* Hero intro, in CSS so it plays before JavaScript loads. Each line of the name holds
+   a clip while its letters come up from underneath it, then lets go, so nothing is
+   clipped afterwards (descenders, the italic's overhang, the bolder weights). Then a
+   wave of weight runs once through the serif surname, a hint that it reacts to the
+   pointer (motion/hero.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes letter-up {
+    from {
+      opacity: 0;
+      translate: 0 140%;
+    }
+  }
+  @keyframes hold-clip {
+    from,
+    to {
+      clip-path: inset(-40% -15% -0.3em -15%);
+    }
+  }
+  @keyframes weight-wave {
+    50% {
+      font-weight: 620;
+    }
+  }
+  .hero-line {
+    animation: hold-clip 1.5s linear;
+  }
+  .hero-char {
+    animation: letter-up 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 32ms);
+  }
+  [data-weight] .hero-char {
+    animation-name: letter-up, weight-wave;
+    animation-duration: 0.95s, 0.7s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), ease-in-out;
+    animation-delay: calc(80ms + var(--i, 0) * 32ms), calc(1.25s + var(--j, 0) * 55ms);
+    animation-fill-mode: backwards, none;
+    /* Eases the weight changes motion/hero.ts makes as the pointer moves */
+    transition: font-weight 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.hero-char {
+  display: inline-block;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -30px;
+  }
+}
+.drop {
+  animation: drop 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--delay, 0.1s);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+
+/* The ticker's bands, before Motion takes them over (each renders three copies) */
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+.marquee {
+  /* Set per band (work.tsx), so a longer band doesn't run faster */
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+/* The "now" dot on the timeline */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 79, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 107, 79, 0);
+  }
+}
+.pulse {
+  animation: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+/* The contributions grid (sections/contributions.tsx). Levels mix the accent into the empty
+   colour, which changes with the theme, so the same mix works on near-black and on cream. */
+.contrib-cell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ln);
+}
+/* A day with activity, under the pointer, while its card shows (GridTip) */
+:where([data-contrib]:not([data-playing])) .contrib-cell[data-n]:not([data-n="0"], .contrib-play):hover {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+}
+[data-playing] [data-contrib-tip] {
+  opacity: 0;
+}
+.contrib-cell[data-level="1"] {
+  background: color-mix(in oklab, #ff4d2e 30%, var(--ln));
+}
+.contrib-cell[data-level="2"] {
+  background: color-mix(in oklab, #ff4d2e 50%, var(--ln));
+}
+.contrib-cell[data-level="3"] {
+  background: color-mix(in oklab, #ff4d2e 75%, var(--ln));
+}
+.contrib-cell[data-level="4"] {
+  background: #ff4d2e;
+}
+/* Days outside the year: invisible at rest, empty floor while the game is played */
+.contrib-cell[data-none] {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+[data-playing] .contrib-cell[data-none] {
+  opacity: 1;
+}
+
+/* Today's square, when it starts the game: the snake's head colour, ringed in the accent with
+   a pulse spreading out from it, so it reads as the thing to press. The ring has a gap of page
+   colour so it stays clear of the squares beside it. Plain again while a game is on. */
+@keyframes contrib-pulse {
+  from {
+    box-shadow:
+      0 0 0 2px var(--pg),
+      0 0 0 4px #ff4d2e,
+      0 0 0 4px rgba(255, 77, 46, 0.55);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px var(--pg),
+      0 0 0 4px #ff4d2e,
+      0 0 0 18px rgba(255, 77, 46, 0);
+  }
+}
+:where([data-contrib]:not([data-playing])) .contrib-cell.contrib-play {
+  position: relative;
+  z-index: 1;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--pg),
+    0 0 0 4px #ff4d2e;
+  animation: contrib-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:where([data-contrib]:not([data-playing])) .contrib-cell.contrib-play:is(:hover, :focus-visible) {
+  scale: 1.4;
+}
+[data-playing] [data-contrib-hint] {
+  visibility: hidden;
+}
+
+/* The grid filling in (motion/scroll.ts, grids): data-hidden holds every square back as a
+   small empty cell; data-revealing lets each one go after its own delay (--d), popping up
+   first and taking its colour a moment later. */
+[data-contrib][data-hidden] .contrib-cell {
+  opacity: 0;
+  scale: 0.2;
+  background: var(--ln);
+  box-shadow: none;
+  animation: none;
+}
+[data-contrib][data-hidden] :is([data-month], [data-contrib-hint]) {
+  opacity: 0;
+  translate: 0 6px;
+}
+[data-contrib][data-revealing] .contrib-cell {
+  transition:
+    opacity 0.3s ease var(--d, 0s),
+    scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s),
+    background-color 0.5s ease calc(var(--d, 0s) + 0.25s);
+}
+[data-contrib][data-revealing] :is([data-month], [data-contrib-hint]) {
+  transition:
+    opacity 0.5s ease var(--d, 0s),
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+
+/* The snake game (components/snake/play.ts). Ink, not the accent, so it stands out from
+   the busiest days. Eaten cells turn empty, leaving a trail. */
+.contrib-cell[data-eaten] {
+  background: var(--ln);
+}
+.contrib-cell[data-s] {
+  background: color-mix(in oklab, var(--ink) 85%, var(--ln));
+}
+.contrib-cell[data-s="head"] {
+  background: var(--ink);
+}
+[data-playing] [data-contrib-caption] {
+  visibility: hidden;
+}
+[data-contrib-game] {
+  visibility: hidden;
+}
+[data-playing] [data-contrib-game] {
+  visibility: visible;
+}
+/* A bitten-off piece flashes in the accent and fades back to floor */
+@keyframes contrib-bite {
+  from {
+    background: #ff4d2e;
+  }
+}
+.contrib-cell[data-bite] {
+  animation: contrib-bite 0.3s ease-out;
+}
+/* Eaten cells growing back at the end of a game */
+@keyframes contrib-regrow {
+  from {
+    scale: 0.2;
+  }
+}
+.contrib-cell[data-regrow] {
+  animation: contrib-regrow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Custom cursor (components/cursor.tsx), switched on only for a mouse or trackpad.
+   JavaScript moves the dot with --px/--py and the ring with --rx/--ry; sizes and
+   colours change here, by data-state. It's a popover, so it also shows above the menu. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+.cursor {
+  --ring: 56px;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483000;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cursor[data-visible] {
+  opacity: 1;
+}
+.cursor::backdrop {
+  display: none;
+}
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: var(--ring);
+  height: var(--ring);
+  translate: calc(var(--rx, -200px) - 50%) calc(var(--ry, -200px) - 50%);
+  border: 1.5px solid #ff4d2e;
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    opacity 0.2s ease;
+}
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  translate: calc(var(--px, -200px) - 50%) calc(var(--py, -200px) - 50%);
+  background: #ff4d2e;
+  /* A ring of page colour keeps the dot visible over accent-coloured buttons */
+  box-shadow: 0 0 0 2px var(--pg);
+  transition: opacity 0.2s ease;
+}
+.cursor-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--act);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor[data-state="hover"] {
+  --ring: 84px;
+}
+.cursor[data-state="label"] {
+  --ring: 104px;
+}
+.cursor:is([data-state="hover"], [data-state="label"]) .cursor-ring {
+  background-color: rgba(255, 77, 46, 0.14);
+}
+.cursor[data-state="label"] .cursor-label {
+  opacity: 1;
+}
+.cursor[data-state="label"] .cursor-dot {
+  opacity: 0;
+}
+/* Over an element with data-cursor-hide, which has a hover state of its own */
+.cursor[data-state="hidden"] :is(.cursor-ring, .cursor-dot) {
+  opacity: 0;
+}
+
+/* Freeze the page behind the open menu */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .drop,
+  .spin-slow,
+  .marquee,
+  .pulse,
+  .contrib-cell.contrib-play,
+  .contrib-cell[data-bite],
+  .contrib-cell[data-regrow] {
+    animation: none;
+  }
+  .roll > span,
+  .btn-fill::before,
+  .contrib-cell.contrib-play,
+  .contrib-cell[data-none] {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
