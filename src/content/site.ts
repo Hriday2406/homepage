@@ -446,10 +446,6 @@ export const site = {
           "Workouts and nutrition that adapt to the menstrual cycle. My neighbour and I took a vibe-coded app to a working prototype, and her pitch was 1 of 8 picked from ~40 at Kellogg.",
         stack: ["React", "TypeScript", "Node", "MongoDB"],
         image: "/projects/femfit.webp",
-        primary: {
-          label: "Open app",
-          href: "https://femfit-alpha.vercel.app/",
-        },
       },
     ] satisfies Project[],
   },
