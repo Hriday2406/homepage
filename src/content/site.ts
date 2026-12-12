@@ -1,9 +1,9 @@
 // All of the site's words live here. Edit this file to change content;
 // the components only handle layout. In headings, wrap a word in *asterisks*
-// to set it in the italic serif accent, e.g. "The *path* so far."
+// to set it in the italic serif accent, e.g. "How I *got* here."
 // CONTENT.md at the repo root explains every field: where it shows and how long it can be.
 
-export type Link = { label: string; href: string | null };
+export type Link = { label: string; href: string };
 
 export type PathEntry = {
   year: string;
@@ -27,8 +27,9 @@ export type Project = {
   stack: string[];
   /** Screenshot in /public, e.g. "/projects/expensify.webp". Leave out for a placeholder. */
   image?: string;
-  /** The main link. href null means "not ready yet" and renders as plain text, never a dead link. */
-  primary: Link;
+  /** The main link: the live app or a demo video. Leave it out until there's one that works. */
+  primary?: Link;
+  /** A second link, usually the code. Leave it out until the repo is public. */
   secondary?: Link;
 };
 
@@ -39,10 +40,12 @@ export const site = {
   // Where you are and what you do now. Not shown as text: search engines read these from the
   // page's structured data (the Person schema in page.tsx). Update them when you change jobs.
   location: { city: "Noida", countryCode: "IN" },
-  job: { title: "Tech Lead", company: "RetailOne.ai" },
+  job: { title: "Tech Lead", company: "retailone.ai" },
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
-  resumeUrl: "https://drive.google.com/file/d/144NiEE5Pb9dqhYSF3_rW1v0gRJzwYZmu/view",
+  // The PDF is served from the site itself: put it in public/ under this name.
+  // Restart `npm run dev` after changing this line.
+  resumeUrl: "/Hriday-Budhiraja-Resume.pdf",
   socials: [
     { label: "LinkedIn", href: "https://linkedin.com/in/hriday-budhiraja/" },
     { label: "GitHub", href: "https://github.com/Hriday2406" },
@@ -60,25 +63,26 @@ export const site = {
   },
 
   seo: {
-    title: "Hriday Budhiraja · Full-stack engineer building production AI systems",
+    title: "Hriday Budhiraja · Full-stack engineer shipping AI systems",
     description:
-      "Tech Lead at RetailOne.ai in Noida, India. I build production AI systems, mobile apps and the platforms around them.",
+      "Tech Lead at retailone.ai in Noida, India. I build production AI systems, like a mall concierge live at 10 malls, and the apps and platforms around them.",
   },
 
   // The note shows beside each entry in the open menu; {n} becomes that section's count.
   nav: [
-    { label: "About", href: "#about", note: "Self-taught, Noida" },
+    { label: "About", href: "#about", note: "How I build" },
     { label: "Path", href: "#path", note: "2021 → now" },
     { label: "Work", href: "#work", note: "{n} things built or led" },
-    { label: "Projects", href: "#projects", note: "{n} shipped" },
-    { label: "Contact", href: "#contact", note: "Email or LinkedIn" },
+    { label: "Projects", href: "#projects", note: "{n} side projects" },
+    { label: "Contact", href: "#contact", note: "Email, LinkedIn, GitHub" },
   ],
 
   hero: {
-    tagline: "Full-stack engineer building production AI systems, and the apps around them.",
-    roles: "AI systems · Mobile · Platform",
+    tagline:
+      "Full-stack engineer who ships production AI systems, and the apps around them.",
+    roles: "AI systems · Mobile · Platforms",
     // The first two buttons under the tagline. The third is labels.resume.
-    buttons: { work: "See my work", contact: "Contact" },
+    buttons: { work: "See my work", contact: "Get in touch" },
     badge: "TECH LEAD • RETAILONE.AI • NOIDA •",
     // Drafting notes in the hero's bottom corners: where I am, and this page as sheet 00 of
     // the five numbered sections.
@@ -88,14 +92,17 @@ export const site = {
 
   about: {
     label: "01 — About",
-    heading: "I make LLM features *predictable.*",
+    heading: "AI that behaves the *same way twice.*",
     paragraphs: [
-      "I'm a full-stack engineer in Noida, India, largely self-taught through The Odin Project. Today I lead engineering at RetailOne.ai, where most of my time goes into AI system architecture, and then the mobile app and backend around it.",
-      "I'm most interested in where engineering meets product strategy, and in how AI is changing the way software gets built.",
+      "I'm Tech Lead at retailone.ai in Noida, India. I own the architecture across our AI systems, the mobile app and the backend, and Eva, the concierge I architected, answers over 12,500 shopper questions a month across 10 malls.",
+      "I joined as an intern in March 2025 and was Tech Lead ten months later. I taught myself to code through The Odin Project, alongside a B.Tech in computer science.",
+      "In AI work, I keep the model's job small. Anything that can be decided in code is decided before the model runs, and the prompt stays short enough to read top to bottom.",
     ],
-    pipeline: ["request", "retrieve", "llm", "validate", "response"],
-    pipelineHighlight: "llm",
-    principles: ["Thin LLM, thick harness", "Document first", "Simpler wins", "Test prompts like code"],
+    principles: [
+      "Move decisions upstream",
+      "Keep prompts simple",
+      "Know the prompt ceiling",
+    ],
 
     // The contributions grid at the bottom of About, and the snake game hidden in today's cell.
     // {placeholders} are filled in by the code.
@@ -104,37 +111,44 @@ export const site = {
       // accounts give per-day numbers only: no repo or project names reach the site.
       // GitHub needs GITHUB_TOKEN on the server. GitLab needs nothing, but only counts work in
       // private projects while "Include private contributions on my profile" is on there.
-      accounts: { github: ["Hriday2406", "Hriday24"], gitlab: ["hridayidigizen"] },
-      caption: "{total} contributions in the last year · {days} active days · {weeks}",
-      everyWeek: "every week of the year",
-      someWeeks: "{active} of {all} weeks",
+      accounts: {
+        github: ["Hriday2406", "Hriday24"],
+        gitlab: ["hridayidigizen"],
+      },
+      caption:
+        "{total} contributions in the last year · {days} active days · {weeks}",
+      everyWeek: "active every week of the year",
+      someWeeks: "active {active} of {all} weeks",
       // By which hosts made it in: if one fails, the grid shows the other for that day.
       sources: {
-        both: "GitHub + GitLab, personal and work, combined",
-        github: "Personal + work GitHub, combined",
-        gitlab: "Work GitLab",
+        both: "GitHub + GitLab, personal and work combined",
+        github: "GitHub, personal and work combined",
+        gitlab: "GitLab, work only",
       },
       // Under today's square, for visitors with a mouse or trackpad.
-      hint: "click today's square to play snake",
+      hint: "click today's square for a game of snake",
       // The card shown on hovering a day with any activity: its date and total.
       tip: { total: "{n} contributions", one: "1 contribution" },
       game: {
-        label: "Play a {s}-second snake game on this grid",
+        label: "Play a {s}-second game of snake on this grid",
         // The custom cursor's word over today's square.
         cursor: "Play",
         started: "Game started. Arrow keys to move, Escape to end.",
-        status: "{time} · {n} contributions eaten · esc to end",
-        bite: "merge conflict −{s}s",
-        regrow: "committing them back…",
-        newBest: "new best",
+        status: "{time} · {n} eaten · esc to stop",
+        bite: "circular dependency −{s}s",
+        regrow: "git revert in progress…",
+        // The end card: its small title, and the visitor's best when this game didn't beat it.
+        over: "Game over",
+        best: "your best: {n}",
+        newBest: "new personal best",
         // Chosen by the share of the year's contributions eaten.
         endings: {
-          none: "You didn't eat anything. Thanks, I guess.",
-          few: "{n} contributions. I barely noticed.",
-          months: "{n} contributions. That's everything I did from {from} to {to}.",
-          month: "{n} contributions. That's everything I did in {month}.",
-          most: "{p}% of my year. Please stop.",
-          all: "You ate my entire year. Respect. Now give it back.",
+          none: "Nothing eaten. My commit history thanks you.",
+          few: "{n} contributions. Barely a hotfix.",
+          months: "{n} contributions. {from} to {to}, gone.",
+          month: "{n} contributions. That was all of {month}.",
+          most: "{p}% of my year. Leave some for the standup.",
+          all: "You ate the entire year. My GitHub is a desert now.",
         },
       },
     },
@@ -142,70 +156,70 @@ export const site = {
 
   path: {
     label: "02 — Path",
-    heading: "The *path* so far.",
-    cta: "What I've built there ↓",
+    heading: "How I *got* here.",
+    cta: "See what I built there ↓",
     entries: [
       {
         year: "2021–25",
         tag: "Education",
         title: "B.Tech, Computer Science",
         org: "MGM College of Engineering & Technology, Noida",
-        note: "AKTU. Taught myself web development alongside it.",
+        note: "Affiliated to AKTU.",
+      },
+      {
+        year: "2023",
+        tag: "Self-taught",
+        title: "Started The Odin Project",
+        org: "The Odin Project, online",
+        note: "Began on 29 August 2023 and taught myself web development alongside college.",
       },
       {
         year: "2024",
         tag: "Industry",
         title: "Software Engineering Intern",
         org: "Behal Joshi Panjiyar & Associates, New Delhi",
-        note: "Built and shipped the firm's production website with a small team.",
+        note: "Built and launched the firm's website with a small team.",
       },
       {
         year: "2024–25",
         tag: "Leadership",
         title: "Web Lead, GDG on Campus",
-        org: "MGM College of Engineering & Technology",
-      },
-      {
-        year: "2024",
-        tag: "Recognition",
-        title: "Winner, CodeClash",
-        org: "GDG on Campus, MGM COET",
-        note: "Campus coding competition.",
+        org: "MGM College of Engineering & Technology, Noida",
       },
       {
         year: "2025",
         tag: "Industry",
-        title: "Full Stack Intern",
-        org: "Vypzee / RetailOne.ai, Noida",
-        note: "My first full-time job.",
+        title: "Full-Stack Intern",
+        org: "retailone.ai, Noida",
+        note: "Joined in March 2025.",
       },
       {
         year: "2025",
         tag: "Industry",
         title: "Software Development Engineer",
-        org: "Vypzee / RetailOne.ai, Noida",
-        note: "Converted to full-time.",
+        org: "retailone.ai, Noida",
+        note: "Hired full-time in September.",
       },
       {
         year: "2026 – now",
         tag: "Industry · Now",
         title: "Tech Lead",
-        org: "RetailOne.ai, Noida",
-        note: "Promoted ten months after joining as an intern. I own architecture across AI, mobile and backend, and lead a small team.",
+        org: "retailone.ai, Noida",
+        note: "Promoted in January 2026, ten months after joining. I own architecture across AI, mobile and backend.",
         current: true,
       },
     ] satisfies PathEntry[],
   },
 
   work: {
-    label: "03 — RetailOne",
-    heading: "A lot, in a *short* time.",
+    label: "03 — retailone.ai",
+    heading: "Built in *production.*",
     intro:
-      "RetailOne builds AI for malls and the shops inside them. This is what I've built and led there, as Tech Lead.",
+      "retailone.ai builds AI for malls and the shops inside them, and its concierge, Eva, is live at 10 M3M malls. This is what I've built and led there.",
     // The third number is worked out from the areas below, so it stays correct as you edit.
     stats: [
       { value: "10", unit: "mo", label: "Intern to Tech Lead" },
-      { value: "5", label: "Areas I work across" },
+      { value: "~2,300", label: "Commits in 20 months" },
     ],
     totalLabel: "Things built or led",
     // Above each area's title, after its number: "01 · 05 items". {n} is the area's item count.
@@ -215,51 +229,144 @@ export const site = {
     areas: [
       {
         title: "AI systems",
-        summary: "LLM features that behave the same way every time.",
+        summary: "Predictable pipelines, with the LLM as one small step.",
         items: [
-          { title: "Mall AI concierge", detail: "Answers shopper questions about stores, offers and directions, grounded in the mall's own data." },
-          { title: "Multilingual answers", detail: "Replies in the shopper's own language, chosen at runtime." },
-          { title: "Data ingestion pipeline", detail: "Turns messy mall and shop data into clean, searchable records." },
-          { title: "Brand name matching", detail: "Misspelled store names still find the right shop." },
-          { title: "Demand analytics", detail: "Nightly reports on what shoppers look for and can't find." },
+          {
+            title: "Eva, the AI concierge",
+            detail:
+              "Answers 12,500+ shopper questions a month across 10 malls, in the shopper's own language.",
+          },
+          {
+            title: "Conversational shopping UI",
+            detail:
+              "Streamed answers with product cards, voice in and out, and add-to-cart from the chat.",
+          },
+          {
+            title: "Product and offer search",
+            detail:
+              "Shoppers find products, variants and offers across the mall's stores, straight from the chat.",
+          },
+          {
+            title: "Answer guardrails",
+            detail:
+              "Confidence checks and post-processing catch weak answers before a shopper sees them.",
+          },
         ],
       },
       {
-        title: "WhatsApp platform",
-        summary: "The official WhatsApp Business Platform, end to end.",
+        title: "WhatsApp automation",
+        summary:
+          "WhatsApp handling that converts more leads with less manual work.",
         items: [
-          { title: "Meta Tech Provider setup", detail: "Took the company through Meta's business verification and app review." },
-          { title: "Shop onboarding", detail: "Self-serve signup that connects a shop's existing WhatsApp Business number." },
+          {
+            title: "Inbound message handling",
+            detail:
+              "Every incoming WhatsApp message handled and logged, with daily activity updates for the team.",
+          },
+          {
+            title: "Automation engine",
+            detail:
+              "Automated replies, interactive menus and templates, run by a predictable state machine.",
+          },
+          {
+            title: "Lead capture and alerts",
+            detail:
+              "Leads captured from chats and sent to sales instantly, saving the team 2–3 hours a day.",
+          },
+          {
+            title: "Self-serve onboarding",
+            detail:
+              "Businesses sign up and connect WhatsApp themselves, without help from the team.",
+          },
         ],
       },
       {
         title: "Mobile app",
-        summary: "The Ionic + React app on iOS and Android.",
+        summary: "One Ionic + React codebase, on iOS and Android.",
         items: [
-          { title: "iOS + Android releases", detail: "Ship to both stores, from signing to review." },
-          { title: "Over-the-air updates", detail: "Fixes now reach users almost instantly instead of in days." },
-          { title: "iOS performance", detail: "Fixed memory leaks and runaway animations that slowed the app on iPhones." },
-          { title: "Push notifications", detail: "Reliable delivery across Android and iOS." },
-          { title: "Redesigns", detail: "Led several UI redesigns and moved the app to one set of theme variables." },
+          {
+            title: "Store releases",
+            detail:
+              "Run iOS and Android releases end to end, from signing to store review.",
+          },
+          {
+            title: "Over-the-air updates",
+            detail: "Fixes reach users in about 2 minutes, down from 1–2 days.",
+          },
+          {
+            title: "Push notifications",
+            detail:
+              "Reliable push on Android and iOS, with images and custom alerts for new orders.",
+          },
+          {
+            title: "Redesigns",
+            detail:
+              "Led several redesigns and moved the app onto one set of theme variables.",
+          },
+        ],
+      },
+      {
+        title: "Payments & auth",
+        summary: "The money and sign-in layer of the app.",
+        items: [
+          {
+            title: "Subscriptions and payments",
+            detail:
+              "Razorpay subscriptions, per-shop payments, refunds and UPI QR.",
+          },
+          {
+            title: "Wallet and coupons",
+            detail:
+              "Prepaid and pay-later wallets, with market- and shop-level coupons and cashback.",
+          },
+          {
+            title: "Auth hardening",
+            detail:
+              "Cookie sessions with token revocation, and encrypted API responses.",
+          },
         ],
       },
       {
         title: "Web and growth",
-        summary: "Pages, video and data tools that get work out the door.",
+        summary:
+          "Pages and media that bring in shops and shoppers.",
         items: [
-          { title: "No-code website builder", detail: "Lets non-technical staff build and publish production pages." },
-          { title: "Video streaming pipeline", detail: "Upload, transcoding and adaptive streaming, end to end." },
-          { title: "SEO pre-rendering", detail: "Static pages served to search engines for an app-first product." },
-          { title: "Market intelligence tools", detail: "Data tools behind sales outreach and brand visibility work." },
+          {
+            title: "No-code website builder",
+            detail:
+              "Lets non-technical staff build and publish production pages. Earned a certificate of appreciation.",
+          },
+          {
+            title: "Video and image pipeline",
+            detail:
+              "Upload to delivery for video and images, optimized at every step, with adaptive-bitrate streaming.",
+          },
+          {
+            title: "SEO pre-rendering",
+            detail:
+              "Static pages for search engines, in front of an app-first product.",
+          },
         ],
       },
       {
         title: "Team",
-        summary: "How the engineering team works.",
+        summary: "How the engineering team grows and works.",
         items: [
-          { title: "Leading interns", detail: "Run a small team, turning product and marketing asks into shipped work." },
-          { title: "AI-assisted development", detail: "Brought AI coding workflows and an in-repo docs system to the team." },
-          { title: "Team conventions", detail: "Git workflow, commit standards and migration docs." },
+          {
+            title: "Growing engineers",
+            detail:
+              "Led two interns through to full-time roles, and recruited one of them.",
+          },
+          {
+            title: "AI-assisted development",
+            detail:
+              "AI coding workflows, agent-ready docs and shared Git conventions for the team.",
+          },
+          {
+            title: "Internal developer tools",
+            detail:
+              "Tools that make deploys, environment changes and monitoring safer for the team.",
+          },
         ],
       },
     ] satisfies WorkArea[],
@@ -274,31 +381,33 @@ export const site = {
 
   // What I've built, on the ticker's text band. The stack band's icons are in stack.ts.
   ticker: [
-    "RAG pipelines",
-    "Mall AI concierge",
+    "Production RAG",
+    "Eva AI concierge",
     "WhatsApp Business Platform",
-    "Multilingual answers",
+    "WhatsApp automation",
+    "Lead capture",
     "OTA updates",
     "iOS + Android",
-    "Brand name matching",
-    "Video streaming",
-    "Push notifications",
-    "Demand analytics",
-    "SEO pre-rendering",
+    "Razorpay + UPI",
+    "Answer guardrails",
+    "Video + image pipeline",
     "No-code site builder",
-    "Meta Tech Provider",
+    "SEO pre-rendering",
+    "Push notifications",
     "AI-assisted development",
-    "Team leadership",
   ],
 
   projects: {
     label: "04 — Projects",
-    heading: "Things I've *shipped*",
-    earlier: { label: "Earlier learning projects on GitHub →", href: "https://github.com/Hriday2406?tab=repositories" },
+    heading: "Built on my *own* time.",
+    earlier: {
+      label: "Earlier learning projects on GitHub →",
+      href: "https://github.com/Hriday2406?tab=repositories",
+    },
     // In place of a screenshot, for a project without an image.
-    noImage: "Screenshot soon",
-    // The custom cursor's word over a project row: with a working main link, and without one.
-    cursor: { open: "View", soon: "Soon" },
+    noImage: "Screenshot coming",
+    // The custom cursor's word over a project row that has a main link.
+    cursor: "Open",
     // The faint stamp beside the heading, three times round its ring. One short word.
     stamp: "Shipped",
     items: [
@@ -306,36 +415,39 @@ export const site = {
         name: "Expensify",
         tagline: "A personal expense tracker",
         description:
-          "Expenses log themselves from payment screenshots and bank SMS, and the app keeps working offline until you reconnect.",
+          "Logs payments automatically from bank SMS, and keeps working offline until you reconnect. Built spec-first, with about 340 backend tests.",
         stack: ["Ionic React", "Capacitor", "Node", "PostgreSQL", "~340 tests"],
-        primary: { label: "Demo video soon", href: null },
-        secondary: { label: "Backend code", href: null },
+        image: "/projects/expensify.webp",
       },
       {
         name: "Sketchify",
         tagline: "Multiplayer party game",
         description:
-          "Game night for 2–15 friends: draw, guess and roast each other over live voice, with AI writing the prompts.",
+          "Draw, guess and roast your friends over live voice, for 2–15 players, with AI writing the prompts and describing the drawings.",
         stack: ["React", "Socket.io", "LiveKit", "Redis", "OpenAI"],
-        primary: { label: "Gameplay video soon", href: null },
-        secondary: { label: "Code", href: null },
+        image: "/projects/sketchify.webp",
       },
       {
         name: "tally-xlsx",
-        tagline: "Tally → Excel workpapers",
+        tagline: "Tally exports to Excel workpapers",
         description:
-          "A CA drops in a raw Tally export and gets a formatted Excel audit workpaper back, without the data leaving the browser.",
-        stack: ["React", "TypeScript", "ExcelJS"],
+          "Built for a CA friend, who used it heavily: drop in a Tally export and get a formatted audit workpaper back, without the data leaving the browser.",
+        stack: ["React", "TypeScript", "ExcelJS", "Runs in-browser"],
+        image: "/projects/tally-xlsx.webp",
         primary: { label: "Open app", href: "https://tally-xlsx.hriday.dev/" },
-        secondary: { label: "Code", href: null },
+        secondary: { label: "Code", href: "https://github.com/Hriday2406/tally-xlsx" },
       },
       {
         name: "FemFit",
-        tagline: "Cycle-aware fitness app",
+        tagline: "Cycle-aware women's fitness",
         description:
-          "Workouts and nutrition that change with the user's cycle phase. Built with collaborators: I built the frontend and co-built the backend.",
+          "Workouts and nutrition that adapt to the menstrual cycle. My neighbour and I took a vibe-coded app to a working prototype, and her pitch was 1 of 8 picked from ~40 at Kellogg.",
         stack: ["React", "TypeScript", "Node", "MongoDB"],
-        primary: { label: "Open app", href: "https://femfit-alpha.vercel.app/" },
+        image: "/projects/femfit.webp",
+        primary: {
+          label: "Open app",
+          href: "https://femfit-alpha.vercel.app/",
+        },
       },
     ] satisfies Project[],
   },
@@ -343,9 +455,12 @@ export const site = {
   contact: {
     label: "05 — Contact",
     heading: "Let's *talk.*",
-    footerLine: "Full-stack engineer, Noida, India",
+    footerLine: "Tech Lead at retailone.ai, Noida",
   },
 };
 
-/** Everything built or led at RetailOne: the items across the work areas. */
-export const workTotal = site.work.areas.reduce((sum, area) => sum + area.items.length, 0);
+/** Everything built or led at retailone.ai: the items across the work areas. */
+export const workTotal = site.work.areas.reduce(
+  (sum, area) => sum + area.items.length,
+  0,
+);

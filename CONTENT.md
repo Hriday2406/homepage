@@ -13,7 +13,7 @@ This guide goes through `site.ts` from top to bottom. For each field it says wha
 - [01 About](#01-about)
 - [Contributions grid and snake game](#contributions-grid-and-snake-game)
 - [02 Path](#02-path)
-- [03 Work (RetailOne)](#03-work-retailone)
+- [03 Work (retailone.ai)](#03-work-retailoneai)
 - [Quote](#quote)
 - [Ticker](#ticker)
 - [04 Projects](#04-projects)
@@ -33,9 +33,9 @@ This guide goes through `site.ts` from top to bottom. For each field it says wha
 
 ### Rules that apply everywhere
 
-1. **Accent words.** In the six section headings marked **✱** in this guide, wrap words in asterisks to set them in the italic serif, in the accent colour: `"The *path* so far."`. Anywhere else the asterisks show up as typed.
+1. **Accent words.** In the six section headings marked **✱** in this guide, wrap words in asterisks to set them in the italic serif, in the accent colour: `"How I *got* here."`. Anywhere else the asterisks show up as typed.
 2. **Placeholders.** Text in braces, such as `{n}` or `{total}`, is filled in by the code. Keep the braces and the name exactly as they are, but move them anywhere in the sentence. Each field lists the placeholders it understands. An unknown one is shown as typed.
-3. **Unique within a list.** The page uses some text to tell list entries apart: path titles, work area titles, work item titles, project names, a project's stack chips, ticker phrases, About paragraphs, pipeline steps, stat labels, nav links and social links. Within each list, no two may be the same. Two the same cause a warning in the browser console and odd animation.
+3. **Unique within a list.** The page uses some text to tell list entries apart: path titles, work area titles, work item titles, project names, a project's stack chips, ticker phrases, About paragraphs, stat labels, nav links and social links. Within each list, no two may be the same. Two the same cause a warning in the browser console and odd animation.
 4. **Order is display order.** Lists show top to bottom, or left to right, in the order you write them.
 5. **Some labels get their arrows added for you:** project links, social links, the hero buttons and the Resume button in the menu. Don't type arrows into those. Other labels, such as `path.cta`, show exactly what you type, arrows included.
 6. **Section numbers are typed by hand.** These are the `"01 — About"` labels and `hero.sheet`. If you add, remove or reorder a section, renumber them. The numbers in the menu are automatic.
@@ -57,7 +57,7 @@ These are used in several places across the page.
 | `job` | `{ title, company }`: your current role | Not shown as text. Search engines read it from the page's structured data. | Update it when you change jobs: the hero badge, SEO and Path text don't update it, and it doesn't update them. |
 | `timeZone`      | Your time zone, as an IANA name | Runs the live clock in the footer and menu. Also decides which day counts as "today" in the contributions grid.                                 | For example `"Asia/Kolkata"`. Full list: [IANA time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).   |
 | `timeZoneLabel` | Short name of the zone          | After the clock: "4:05 pm IST"                                                                                                                  | A few capital letters.                                                                                                      |
-| `resumeUrl`     | Where your resume lives         | `hriday.dev/resume` redirects here. The hero, footer and menu all link to `/resume`, so this is the only place to change when the resume moves. | **Restart `npm run dev`** after changing it: redirects are only read at startup.                                            |
+| `resumeUrl` | Where your resume lives | `hriday.dev/resume` redirects here. The hero, footer and menu all link to `/resume`, so this is the only place to change when the resume moves. | Either a file in `public/`, written from `public` (`"/Hriday-Budhiraja-Resume.pdf"`), or a full URL. **Restart `npm run dev`** after changing it: redirects are only read at startup. |
 | `socials`       | List of `{ label, href }`       | Footer "Socials" column, the menu, and the structured data (it tells Google these profiles are yours)                                           | `label` is the site's name, such as `"GitHub"`. `href` is the full profile URL. Two or three fit best.                      |
 
 ---
@@ -71,7 +71,7 @@ These are used in several places across the page.
 | `seo.title`       | Page title    | Browser tab, the headline of the Google result, and the title of link previews on LinkedIn, WhatsApp and X | Google shows about the first 60 characters and cuts the rest. Put your name and the most important words first. |
 | `seo.description` | Short summary | Text under the title in Google results and link previews                                                   | 120–160 characters. One or two plain sentences.                                                                 |
 
-The preview image is a fixed file, `public/og-image.png` (1200 × 630). It doesn't change with `seo`. If it shows an old title or job, replace the file.
+The preview image is drawn from `site.ts` when the site builds (`src/app/opengraph-image.tsx`): your name, `hero.tagline`, `hero.roles`, the domain and `job`. It updates with the content. Edit that file only to change its look.
 
 ---
 
@@ -132,9 +132,7 @@ The preview image is a fixed file, `public/og-image.png` (1200 × 630). It doesn
 | `about.label`             | Section label                           | Above the heading _(caps)_                                      | `"01 — About"`.                                                                                                         |
 | `about.heading` ✱         | Section heading                         | Left column, 44–80 px                                           | About 40 characters at most (two or three lines).                                                                       |
 | `about.paragraphs`        | List of paragraphs                      | Right column. Each one lights up word by word as you scroll.    | Two or three paragraphs of one to three sentences each. Plain text: asterisks don't work here.                          |
-| `about.pipeline`          | List of steps                           | Row of chips joined by arrows: `request → retrieve → llm → …`   | Four to six steps, one short word each, lower case. They wrap on phones.                                                |
-| `about.pipelineHighlight` | The step to fill with the accent colour | One chip in the pipeline                                        | Must match one of the `pipeline` steps **exactly**, same spelling and case. If it matches none, no chip is highlighted. |
-| `about.principles`        | List of short phrases                   | One line of small grey text under the pipeline, joined with `·` | Three to five phrases of two to five words each.                                                                        |
+| `about.principles` | List of short phrases | One line of small grey text under the paragraphs, joined with ` · ` | Three to five phrases of two to five words each. |
 
 ### Contributions grid and snake game
 
@@ -155,9 +153,11 @@ The preview image is a fixed file, `public/og-image.png` (1200 × 630). It doesn
 | `game.started`                         | Announced to screen readers when a game starts                                                       | —                                                                               |
 | `game.status`                          | Replaces the caption while playing                                                                   | `{time}`: time left. `{n}`: contributions eaten.                                |
 | `game.bite`                            | Flashes when the snake bites itself                                                                  | `{s}`: seconds lost                                                             |
-| `game.regrow`                          | Shown after the ending line while the grid fills back in                                             | —                                                                               |
-| `game.newBest`                         | Added to the ending line on a personal best (remembered in the visitor's browser)                    | —                                                                               |
-| `game.endings`                         | The line shown when the game ends. See below for which one is picked.                                | See below                                                                       |
+| `game.regrow`                          | Replaces the caption while the grid fills back in after the end card                                 | —                                                                               |
+| `game.over` | Small title at the top of the end card, the card shown over the grid when a game ends | — |
+| `game.best` | Under the ending on the end card, when the game didn't beat the visitor's best (remembered in their browser) | `{n}`: their best |
+| `game.newBest` | Accent chip under the ending on the end card, on a personal best | — |
+| `game.endings` | The large line on the end card. See below for which one is picked. Numbers in it are set in the italic serif and count up. | See below |
 
 The game picks one ending by how much of the year's contributions were eaten:
 
@@ -180,7 +180,7 @@ The game picks one ending by how much of the year's contributions were eaten:
 | ---------------- | ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `path.label`     | Section label          | Above the heading _(caps)_                          | `"02 — Path"`.                                                                                       |
 | `path.heading` ✱ | Section heading        | Centred, 48–88 px                                   | About 30 characters at most.                                                                         |
-| `path.cta`       | Button text            | Pill under the timeline that jumps to Work _(caps)_ | Type the arrow yourself if you want one: `"What I've built there ↓"`.                                |
+| `path.cta`       | Button text            | Pill under the timeline that jumps to Work _(caps)_ | Type the arrow yourself if you want one: `"See what I built there ↓"`.                                |
 | `path.entries`   | List of timeline cards | See below                                           | **Oldest first.** On phones they run down one side. On desktop they alternate, starting on the left. |
 
 Each entry in `path.entries`:
@@ -196,13 +196,13 @@ Each entry in `path.entries`:
 
 ---
 
-## 03 Work (RetailOne)
+## 03 Work (retailone.ai)
 
 `work` comes straight after the timeline: the timeline's line runs into it. It shows a stat strip, then each area of work as a row of tiles.
 
 | Field             | What it is               | Where it shows                                                                                    | Notes                                                                                                                           |
 | ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `work.label`      | Section label            | Above the heading _(caps)_                                                                        | `"03 — RetailOne"`.                                                                                                             |
+| `work.label`      | Section label            | Above the heading _(caps)_                                                                        | `"03 — retailone.ai"`.                                                                                                             |
 | `work.heading` ✱  | Section heading          | Centred, 48–96 px                                                                                 | About 35 characters at most.                                                                                                    |
 | `work.intro`      | Short paragraph          | Under the heading, lights up word by word, at most 620 px wide                                    | One or two sentences.                                                                                                           |
 | `work.stats`      | List of **two** stats    | The strip of big numbers                                                                          | A third stat is always added at the end (see `totalLabel`). The strip has three columns, so keep exactly two here.              |
@@ -215,7 +215,7 @@ Each stat in `work.stats`:
 
 | Field   | Required | What it is                           | Notes                                                                                                                                 |
 | ------- | -------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `value` | yes      | The number, written as text: `"10"`  | A **whole number** counts up from zero when it comes into view. Anything else, such as `"10+"`, is shown as typed, without the count. |
+| `value` | yes | The number, written as text: `"10"` | The number counts up from zero when it comes into view, with as many decimal places as you wrote. Commas are fine, and text before or after it stays put: `"~2,300"`, `"10+"`, `"4.5"`. Text with no number in it, or more than one, is shown as typed, without the count. |
 | `unit`  | no       | Small serif italic after the number  | Short: `"mo"`, `"yrs"`.                                                                                                               |
 | `label` | yes      | Small line under the number _(caps)_ | A few words. **Unique** among the stats.                                                                                              |
 
@@ -272,7 +272,7 @@ Brands that Simple Icons doesn't have can't be added this way.
 | `projects.earlier`   | `{ label, href }` | Small link under the list  | For older work. Type the arrow yourself if you want one. |
 | `projects.items`     | List of projects  | One row or card each       | Numbered 01, 02… automatically, in the order written.    |
 | `projects.noImage` | Placeholder text | In place of the screenshot, under the project's name, for a project without an `image` *(caps)* | A few words. |
-| `projects.cursor` | `{ open, soon }`: the custom cursor's word over a project row (desktop, mouse or trackpad) | `open` over a row whose main link works, `soon` over one whose `href` is `null` | One short word each. |
+| `projects.cursor` | The custom cursor's word over a project row (desktop, mouse or trackpad) | Over rows that have a `primary` link | One short word. |
 | `projects.stamp` | The faint stamp beside the heading | Repeated three times round its ring, large screens only *(caps)* | **One short word**, about 8 letters at most. The letters are spaced to fill the ring, so a longer word squeezes them together. |
 
 Each project in `projects.items`:
@@ -284,17 +284,10 @@ Each project in `projects.items`:
 | `description` | yes      | What it does for its user                                 | Desktop: after the tagline. Phones: under the name.                                                                            | One or two sentences, about 200 characters at most. Desktop shows it right after the tagline, so don't repeat it.                                                                                                                                                                                      |
 | `stack`       | yes      | List of chips                                             | Under the description                                                                                                          | Three to five short chips. Facts other than technologies work too: `"~340 tests"`. **Unique** within the project.                                                                                                                                                                                      |
 | `image`       | no       | Screenshot                                                | Desktop: the floating hover card. Phones: the top of the card.                                                                 | Put the file in `public/projects/` and write the path from `public`: `"/projects/expensify.webp"`. It's shown at **16:10** and cropped from the top, so the top of the screenshot matters most. 1600 × 1000 WebP is a good size. Without an image, a placeholder shows the name and `projects.noImage`. |
-| `primary`     | yes      | `{ label, href }`: the main link (live app or demo video) | See below                                                                                                                      |                                                                                                                                                                                                                                                                                                        |
-| `secondary`   | no       | `{ label, href }`: a second link, usually the code        | Desktop: smaller, under the primary link. Phones: on its own row at the bottom of the card.                                     | Same `href: null` rule as `primary`.                                                                                                                                                                                                                                                                   |
+| `primary` | no | `{ label, href }`: the main link, to the live app or a demo video | Desktop: the whole row becomes clickable, the cursor shows `projects.cursor`, and the label shows at the top right. Phones: a round accent button with an arrow. | **Leave it out until it works.** A project with no links still shows, without a button. |
+| `secondary` | no | `{ label, href }`: a second link, usually the code | Desktop: smaller, under the primary link. Phones: on its own row at the bottom of the card. | Leave it out until the repo is public. |
 
-How `primary` behaves:
-
-|         | With an `href`                                                                                             | With `href: null` (not ready yet)                                   |
-| ------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Desktop | The whole row is clickable. The cursor shows `projects.cursor.open`. The label shows at the top right, followed by ↗ or →. | The label shows faded and isn't clickable. The cursor shows `projects.cursor.soon`. |
-| Phones  | A round accent button with an arrow                                                                        | The label shows in a small pill where the button would be           |
-
-So when a link isn't ready, write its label as a status, such as `"Demo video soon"`. It's never shown as a dead link.
+Both links get ↗ added for addresses outside the site, or → for ones on it. There's no "coming soon" state: a link that isn't ready yet stays out of `site.ts` until it is.
 
 ---
 
@@ -330,11 +323,11 @@ Don't type these. They're counted or read when the page builds or loads.
 
 ## What stays in the components
 
-Every word you can see on the page comes from `site.ts`. Three things don't:
+Every word you can see on the page comes from `site.ts`. These things don't:
 
 - **Screen-reader labels.** These are read aloud but never shown: "Open menu", "Close menu", "Scroll to About", "Switch to light theme" and "Switch to dark theme", and the names of the navigation areas ("Main", "Menu", "Footer") and the stack list ("Stack"). They're in the components that use them: `menu.tsx`, `hero.tsx`, `theme.tsx`, `header.tsx`, `contact.tsx` and `sections/work.tsx`.
 - **The arrows** added to buttons and links (↓ → ↗), which say where each one goes.
-- **The link preview image,** `public/og-image.png`, set in `src/app/layout.tsx`.
+- **The link preview image's layout,** in `src/app/opengraph-image.tsx`. Its words come from `site.ts`.
 
 ---
 
@@ -353,7 +346,7 @@ Every word you can see on the page comes from `site.ts`. Three things don't:
   stack: ["React", "TypeScript", "Node"],
   image: "/projects/project-name.webp",
   primary: { label: "Open app", href: "https://example.com/" },
-  secondary: { label: "Code", href: null },
+  secondary: { label: "Code", href: "https://github.com/Hriday2406/project-name" },
 },
 ```
 
@@ -369,7 +362,7 @@ Add `{ title, detail }` to the right area's `items`. The third stat, the area's 
 
 ### Move the resume
 
-Change `resumeUrl`, then restart `npm run dev`. Every Resume button already points to `/resume`.
+To update the resume, replace `public/Hriday-Budhiraja-Resume.pdf` with the new PDF under the same name. Nothing else changes. To use a different name or a link elsewhere, change `resumeUrl`, then restart `npm run dev`. Every Resume button already points to `/resume`.
 
 ### Change jobs
 
@@ -379,7 +372,6 @@ Change `resumeUrl`, then restart `npm run dev`. Every Resume button already poin
 4. `about.paragraphs`.
 5. `work`: the label and intro name the company. Decide what happens to the section.
 6. `job`, and `location` if you move. Search engines read these from the page's structured data.
-7. `public/og-image.png`, if it shows the job.
 
 ---
 

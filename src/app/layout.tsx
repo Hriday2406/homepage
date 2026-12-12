@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     url: site.url,
     title: site.seo.title,
     description: site.seo.description,
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image", title: site.seo.title, description: site.seo.description },
   icons: {

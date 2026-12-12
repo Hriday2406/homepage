@@ -1,7 +1,6 @@
 // Scroll-driven reveals, switched on by data attributes in the markup.
 
 import { finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
-import { formatCount } from "@/lib/template";
 import { curvePath, edgePath } from "@/components/ui";
 
 const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
@@ -123,22 +122,34 @@ export function curves() {
   return () => paths.forEach((path) => draw(path, 100));
 }
 
-/** data-count="10": the number counts up from zero the first time it's seen, with thousands separators. */
+/** A number with commas and decimals allowed, and anything before or after it: "~2,300", "10+", "4.5". */
+const COUNT = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/;
+
+/**
+ * data-count="~2,300": the number counts up from zero the first time it's seen, with thousands
+ * separators and as many decimal places as it was written with. Text around it ("~", "+")
+ * stays put. A value with no number in it, or more than one, is left as it is.
+ */
 export function counters() {
   const els = all("[data-count]");
   const texts = els.map((el) => el.textContent);
   els.forEach((el) => {
-    const end = Number(el.dataset.count);
-    if (!Number.isFinite(end)) return;
+    const match = COUNT.exec(el.dataset.count ?? "");
+    if (!match) return;
+    const [, before, digits, after] = match;
+    const end = Number(digits.replaceAll(",", ""));
+    const places = digits.split(".")[1]?.length ?? 0;
+    const show = (v: number) =>
+      before + v.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }) + after;
     const n = { v: 0 };
-    el.textContent = "0";
+    el.textContent = show(0);
     gsap.to(n, {
       v: end,
       duration: 1.6,
       ease: "power3.out",
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
       onUpdate: () => {
-        el.textContent = formatCount(Math.round(n.v));
+        el.textContent = show(n.v);
       },
     });
   });

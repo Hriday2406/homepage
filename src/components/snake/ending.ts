@@ -19,6 +19,13 @@ type Result = {
   days: { date: string; n: number }[];
 };
 
+/** One of the endings, with what goes in its {placeholders}. */
+export type Ending = {
+  template: string;
+  /** Numbers count up on the end card; text goes in as it is. */
+  values: Record<string, string | number>;
+};
+
 const monthOf = (iso: string) => {
   const date = new Date(`${iso}T00:00:00Z`);
   return { name: date.toLocaleString("en-US", { month: "long", timeZone: "UTC" }), year: date.getUTCFullYear() };
@@ -45,14 +52,19 @@ function monthRange(days: Result["days"], eaten: number): { month: string } | { 
   return { from: years ? `${from.name} ${from.year}` : from.name, to: years ? `${to.name} ${to.year}` : to.name };
 }
 
-export function endingLine(copy: EndingCopy, { eaten, cleared, days }: Result) {
+export function pickEnding(copy: EndingCopy, { eaten, cleared, days }: Result): Ending {
   const total = days.reduce((sum, day) => sum + day.n, 0);
   const share = total > 0 ? eaten / total : 0;
-  const n = formatCount(eaten);
-  if (cleared) return copy.all;
-  if (eaten === 0) return copy.none;
-  if (share < 0.1) return fill(copy.few, { n });
-  if (share >= 0.9) return fill(copy.most, { p: Math.min(99, Math.floor(share * 100)) });
+  if (cleared) return { template: copy.all, values: {} };
+  if (eaten === 0) return { template: copy.none, values: {} };
+  if (share < 0.1) return { template: copy.few, values: { n: eaten } };
+  if (share >= 0.9) return { template: copy.most, values: { p: Math.min(99, Math.floor(share * 100)) } };
   const range = monthRange(days, eaten);
-  return "month" in range ? fill(copy.month, { n, month: range.month }) : fill(copy.months, { n, ...range });
+  return "month" in range
+    ? { template: copy.month, values: { n: eaten, month: range.month } }
+    : { template: copy.months, values: { n: eaten, ...range } };
 }
+
+/** The ending as plain text, for screen readers. */
+export const endingText = ({ template, values }: Ending) =>
+  fill(template, Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === "number" ? formatCount(v) : v])));

@@ -23,19 +23,20 @@ The contributions grid in About reads `GITHUB_TOKEN` from a `.env` file at the r
 | Scroll and pointer animations (GSAP ScrollTrigger + SplitText, Lenis) | `src/components/motion/` |
 | Custom cursor | `src/components/cursor.tsx` |
 | Contributions grid: data (GitHub + GitLab, fetched on the server, refreshed daily) and markup | `src/lib/contributions.ts`, `src/components/sections/contributions.tsx` |
-| Snake game in today's cell: rules, page driver, ending lines, trigger | `src/components/snake/` (tuning constants at the top of `game.ts`) |
+| Snake game in today's cell: rules, page driver, ending lines and card, trigger | `src/components/snake/` (tuning constants at the top of `game.ts`, the ending's timings at the top of `play.ts`) |
 | Text roll (`<Roll>`) and curved section edge (`<Curve>`) | `src/components/ui.tsx` |
 | Springs and the frame loop behind the cursor, magnetic pull and project preview | `src/lib/spring.ts` |
 | Colours for both themes, fonts, keyframes | `src/app/globals.css` |
 | Metadata, fonts, analytics | `src/app/layout.tsx` |
+| Link preview image, drawn from `site.ts` at build time | `src/app/opengraph-image.tsx` |
 | `/resume` redirect | `next.config.ts` (uses `site.resumeUrl`) |
 
 ### Editing content
 
 **[CONTENT.md](CONTENT.md) explains every field in `site.ts`:** where it shows, how long it can be, and what the code fills in for you. The short version:
 
-- In any heading, wrap words in `*asterisks*` to set them in the italic serif accent: `"The *path* so far."`
-- Projects: set `href: null` on a link that isn't ready. It shows as plain text, never a dead link.
+- In any heading, wrap words in `*asterisks*` to set them in the italic serif accent: `"How I *got* here."`
+- Projects: leave a link out until it works, rather than linking to something not ready. A project can have no links at all.
 - Add a screenshot by putting it in `public/projects/` and setting `image: "/projects/name.webp"` on the project.
 - The "things built or led" number is counted from the work areas automatically.
 

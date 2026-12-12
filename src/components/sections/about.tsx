@@ -29,24 +29,7 @@ export async function About() {
               {p}
             </p>
           ))}
-          {/* Steps light up in order, like a request moving through the pipeline */}
-          <div data-stagger className="mt-3.5 flex flex-wrap items-center gap-2 font-mono text-[13px]">
-            {about.pipeline.map((step, i) => (
-              <span key={step} className="inline-flex items-center gap-2">
-                {i > 0 && <span aria-hidden="true" className="text-ar">→</span>}
-                <span
-                  className={
-                    step === about.pipelineHighlight
-                      ? "rounded-full border border-ac bg-ac px-3.5 py-2 text-on"
-                      : "rounded-full border border-chip px-3.5 py-2 text-tx"
-                  }
-                >
-                  {step}
-                </span>
-              </span>
-            ))}
-          </div>
-          <p data-reveal className="font-mono text-[13px] tracking-[0.06em] text-mu">
+          <p data-reveal className="mt-3.5 font-mono text-[13px] tracking-[0.06em] text-mu">
             {about.principles.join(" · ")}
           </p>
         </div>

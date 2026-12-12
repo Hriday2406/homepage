@@ -80,18 +80,36 @@ export function Contributions({ data }: { data: Data }) {
         })}
       </div>
 
-      <div data-grid className="flex gap-[2px] sm:gap-[3px]">
-        {data.weeks.map((week, x) => (
-          <div key={x} data-week className={`flex min-w-0 flex-1 flex-col gap-[2px] sm:gap-[3px] ${phoneHidden(x)}`}>
-            {week.map((day, y) =>
-              x === weeks - 1 && y === todayY ? (
-                <Trigger key={y} cell={cellProps(day, x, y)} label={label} cursor={cursor} copy={game} />
-              ) : (
-                <span key={y} {...cellProps(day, x, y)} />
-              ),
-            )}
+      <div className="relative">
+        <div data-grid className="flex gap-[2px] sm:gap-[3px]">
+          {data.weeks.map((week, x) => (
+            <div key={x} data-week className={`flex min-w-0 flex-1 flex-col gap-[2px] sm:gap-[3px] ${phoneHidden(x)}`}>
+              {week.map((day, y) =>
+                x === weeks - 1 && y === todayY ? (
+                  <Trigger key={y} cell={cellProps(day, x, y)} label={label} cursor={cursor} copy={game} />
+                ) : (
+                  <span key={y} {...cellProps(day, x, y)} />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* The card over the grid when a game ends: snake/play.ts fills it in and shows it.
+            Screen readers hear the same ending from data-contrib-live. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+          <div
+            data-contrib-over
+            className="invisible w-max max-w-[min(100%,640px)] rounded-2xl border border-navb bg-nav px-[clamp(20px,3vw,40px)] py-[clamp(16px,2.2vw,28px)] text-center opacity-0 shadow-[0_24px_60px_rgba(0,0,0,0.35)]"
+          >
+            <p data-over-title className="eyebrow text-act" />
+            <p
+              data-over-line
+              className="mt-2 text-[clamp(22px,2.8vw,38px)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-ink"
+            />
+            <p data-over-best className="mt-3 font-mono text-[12px] tracking-[0.04em] text-mu empty:hidden" />
           </div>
-        ))}
+        </div>
       </div>
 
       {/* Points up at today's column: the arrow sits in a box one column wide. Only with a

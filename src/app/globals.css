@@ -12,7 +12,6 @@
   --tx2: #3d3830;
   --mu: #5f584e;
   --mu2: #6b6358;
-  --ar: #8a8274;
   --ln: #d6cfc3;
   --chip: #c9c1b4;
   --ol: #a59d90;
@@ -38,7 +37,6 @@
   --tx2: #c9c1b4;
   --mu: #a59d90;
   --mu2: #9a9286;
-  --ar: #7f786c;
   --ln: #2c2925;
   --chip: #3a3631;
   --ol: #5a544b;
@@ -63,7 +61,6 @@
   --color-tx2: var(--tx2);
   --color-mu: var(--mu);
   --color-mu2: var(--mu2);
-  --color-ar: var(--ar);
   --color-ln: var(--ln);
   --color-chip: var(--chip);
   --color-ol: var(--ol);

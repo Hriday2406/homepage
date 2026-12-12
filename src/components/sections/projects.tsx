@@ -15,7 +15,6 @@ type LinkProps = { link: Link; className: string; stretch?: boolean; cursor?: st
 
 /** stretch makes the link cover its whole row (the row needs `relative`), so the row is one click target. */
 function ProjectLink({ link, className, stretch = false, cursor }: LinkProps) {
-  if (!link.href) return <span className={`${className} opacity-60`}>{link.label}</span>;
   return (
     <a
       href={link.href}
@@ -132,7 +131,6 @@ function DesktopList({ projects }: { projects: Project[] }) {
             key={p.name}
             data-row={i}
             data-reveal
-            data-cursor={p.primary.href ? undefined : site.projects.cursor.soon}
             onMouseEnter={() => hover(i)}
             onFocus={() => hover(i)}
             className="relative flex items-start gap-10 border-b border-ln py-9"
@@ -170,10 +168,14 @@ function DesktopList({ projects }: { projects: Project[] }) {
                 </div>
               </div>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-2 pt-6 font-mono text-[13px] tracking-[0.14em] uppercase">
-              <ProjectLink link={p.primary} stretch cursor={site.projects.cursor.open} className={`transition-colors ${on ? "text-act" : "text-ink"}`} />
-              {p.secondary && <ProjectLink link={p.secondary} className="relative text-mu" />}
-            </div>
+            {(p.primary || p.secondary) && (
+              <div className="flex shrink-0 flex-col items-end gap-2 pt-6 font-mono text-[13px] tracking-[0.14em] uppercase">
+                {p.primary && (
+                  <ProjectLink link={p.primary} stretch cursor={site.projects.cursor} className={`transition-colors ${on ? "text-act" : "text-ink"}`} />
+                )}
+                {p.secondary && <ProjectLink link={p.secondary} className="relative text-mu" />}
+              </div>
+            )}
             {/* An accent rule grows along the bottom of the hovered row */}
             <span
               aria-hidden="true"
@@ -260,70 +262,63 @@ function MobileCards({ projects }: { projects: Project[] }) {
   return (
     // The cards stick under the menu button and stack up as you scroll.
     <div ref={ref} className="flex flex-col gap-5 lg:hidden">
-      {projects.map((p, i) => {
-        const href = p.primary.href;
-        return (
-          <article
-            key={p.name}
-            className="sticky flex origin-top flex-col gap-4 rounded-[28px] bg-[#1f1d1a] p-3 text-dtx shadow-[0_-10px_30px_rgba(17,16,14,0.28)]"
-            style={{ top: stickAt(i) }}
-          >
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-ph">
-              <div className="absolute inset-0">
-                <Shot project={p} sizes="(max-width: 1024px) 100vw, 460px" />
-              </div>
-              <span className="absolute top-3 left-3 rounded-full bg-[#11100e] px-3 py-1 font-mono text-xs text-dtx">
-                {pad(i + 1)}
-              </span>
+      {projects.map((p, i) => (
+        <article
+          key={p.name}
+          className="sticky flex origin-top flex-col gap-4 rounded-[28px] bg-[#1f1d1a] p-3 text-dtx shadow-[0_-10px_30px_rgba(17,16,14,0.28)]"
+          style={{ top: stickAt(i) }}
+        >
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-ph">
+            <div className="absolute inset-0">
+              <Shot project={p} sizes="(max-width: 1024px) 100vw, 460px" />
             </div>
-            <div className="flex flex-col gap-3 px-2.5 pb-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">{p.name}</h3>
-                  <p className="mt-1 font-mono text-xs tracking-[0.06em] text-dmu uppercase">{p.tagline}</p>
-                </div>
-                {href ? (
-                  <a
-                    href={href}
-                    aria-label={`${p.primary.label}: ${p.name}`}
-                    {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ac text-on shadow-[0_0_16px_rgba(255,77,46,0.3)]"
-                  >
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span className="shrink-0 rounded-full border border-dline px-3 py-1.5 font-mono text-[11px] tracking-[0.1em] text-dmu uppercase">
-                    {p.primary.label}
-                  </span>
-                )}
+            <span className="absolute top-3 left-3 rounded-full bg-[#11100e] px-3 py-1 font-mono text-xs text-dtx">
+              {pad(i + 1)}
+            </span>
+          </div>
+          <div className="flex flex-col gap-3 px-2.5 pb-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">{p.name}</h3>
+                <p className="mt-1 font-mono text-xs tracking-[0.06em] text-dmu uppercase">{p.tagline}</p>
               </div>
-              <p className="text-[15px] leading-[1.55] text-dnote">
-                {p.description}
-              </p>
-              <ul className="flex flex-wrap gap-1.5 font-mono text-xs tracking-[0.06em] uppercase">
-                {p.stack.map((s) => (
-                  <li key={s} className="rounded-full border border-dtx/20 px-3 py-1">
-                    {s}
-                  </li>
-                ))}
-              </ul>
-              {/* The second link (usually the code), on its own row under a rule, tall enough to tap */}
-              {p.secondary && (
-                <div className="mt-1 border-t border-dline">
-                  <ProjectLink
-                    link={p.secondary}
-                    className="inline-flex min-h-11 items-center font-mono text-xs tracking-[0.14em] text-dmu uppercase transition-colors hover:text-acd"
-                  />
-                </div>
+              {p.primary && (
+                <a
+                  href={p.primary.href}
+                  aria-label={`${p.primary.label}: ${p.name}`}
+                  {...(isExternal(p.primary.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ac text-on shadow-[0_0_16px_rgba(255,77,46,0.3)]"
+                >
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
               )}
             </div>
-            {/* Darkens as the next card covers this one */}
-            <span data-card-shade aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[28px] bg-black opacity-0" />
-          </article>
-        );
-      })}
+            <p className="text-[15px] leading-[1.55] text-dnote">
+              {p.description}
+            </p>
+            <ul className="flex flex-wrap gap-1.5 font-mono text-xs tracking-[0.06em] uppercase">
+              {p.stack.map((s) => (
+                <li key={s} className="rounded-full border border-dtx/20 px-3 py-1">
+                  {s}
+                </li>
+              ))}
+            </ul>
+            {/* The second link (usually the code), on its own row under a rule, tall enough to tap */}
+            {p.secondary && (
+              <div className="mt-1 border-t border-dline">
+                <ProjectLink
+                  link={p.secondary}
+                  className="inline-flex min-h-11 items-center font-mono text-xs tracking-[0.14em] text-dmu uppercase transition-colors hover:text-acd"
+                />
+              </div>
+            )}
+          </div>
+          {/* Darkens as the next card covers this one */}
+          <span data-card-shade aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[28px] bg-black opacity-0" />
+        </article>
+      ))}
     </div>
   );
 }
