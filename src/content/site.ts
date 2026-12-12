@@ -94,7 +94,7 @@ export const site = {
     label: "01 — About",
     heading: "AI that behaves the *same way twice.*",
     paragraphs: [
-      "I'm Tech Lead at retailone.ai in Noida, India. I own the architecture across our AI systems, the mobile app and the backend, and Eva, the concierge I architected, answers over 12,500 shopper questions a month across 10 malls.",
+      "I'm Tech Lead at retailone.ai in Noida, India, where I lead engineering across our AI systems, the mobile app and the backend. Eva, the concierge I architected, answers over 12,500 shopper questions a month across 10 malls.",
       "I joined as an intern in March 2025 and was Tech Lead ten months later. I taught myself to code through The Odin Project, alongside a B.Tech in computer science.",
       "In AI work, I keep the model's job small. Anything that can be decided in code is decided before the model runs, and the prompt stays short enough to read top to bottom.",
     ],
@@ -205,7 +205,7 @@ export const site = {
         tag: "Industry · Now",
         title: "Tech Lead",
         org: "retailone.ai, Noida",
-        note: "Promoted in January 2026, ten months after joining. I own architecture across AI, mobile and backend.",
+        note: "Promoted in January 2026, ten months after joining. I lead engineering across AI, mobile and backend.",
         current: true,
       },
     ] satisfies PathEntry[],
