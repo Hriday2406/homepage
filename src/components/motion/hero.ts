@@ -1,7 +1,7 @@
 // Hero motion: pinning it while About slides over, the header sliding away, the
 // pointer spotlight and the serif surname's reactive weight.
 
-import { finePointer, gsap, type ScrollTrigger } from "@/lib/gsap";
+import { finePointer, gsap, ScrollTrigger } from "@/lib/gsap";
 
 type Cleanup = () => void;
 
@@ -26,6 +26,18 @@ export function hero(): Cleanup | undefined {
     hero.style.position = "";
     hero.style.top = "";
   });
+
+  // Once About covers it, the hero stops sticking: none of it shows from there on, and a
+  // stuck layer under the rest of the page makes Chrome draw everything above it as
+  // separate layers, which on some Mac displays come out in slightly different shades
+  // (hard-edged bands across the page). It sticks again on the way back up.
+  const unstick = ScrollTrigger.create({
+    trigger: next,
+    start: "top top",
+    onEnter: () => (hero.style.position = ""),
+    onLeaveBack: () => (hero.style.position = "sticky"),
+  });
+  cleanups.push(() => unstick.kill());
 
   // As About slides up over it, the name and everything under it drift upwards and
   // fade out, slower than the page moves, so the hero seems to sit further back.
