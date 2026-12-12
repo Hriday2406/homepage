@@ -328,8 +328,7 @@ export const site = {
       },
       {
         title: "Web and growth",
-        summary:
-          "Pages and media that bring in shops and shoppers.",
+        summary: "Pages and media that bring in shops and shoppers.",
         items: [
           {
             title: "No-code website builder",
@@ -399,7 +398,7 @@ export const site = {
 
   projects: {
     label: "04 — Projects",
-    heading: "Built on my *own* time.",
+    heading: "Built in my *own* time.",
     earlier: {
       label: "Earlier learning projects on GitHub →",
       href: "https://github.com/Hriday2406?tab=repositories",
@@ -435,7 +434,10 @@ export const site = {
         stack: ["React", "TypeScript", "ExcelJS", "Runs in-browser"],
         image: "/projects/tally-xlsx.webp",
         primary: { label: "Open app", href: "https://tally-xlsx.hriday.dev/" },
-        secondary: { label: "Code", href: "https://github.com/Hriday2406/tally-xlsx" },
+        secondary: {
+          label: "Code",
+          href: "https://github.com/Hriday2406/tally-xlsx",
+        },
       },
       {
         name: "FemFit",
