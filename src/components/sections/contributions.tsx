@@ -31,7 +31,7 @@ export function Contributions({ data }: { data: Data }) {
     days: formatCount(data.activeDays),
     weeks: data.activeWeeks === weeks ? copy.everyWeek : fill(copy.someWeeks, { active: data.activeWeeks, all: weeks }),
   }).split(" · ");
-  const { label, ...game } = copy.game;
+  const { label, cursor, ...game } = copy.game;
   const sources = data.hosts.length > 1 ? copy.sources.both : copy.sources[data.hosts[0]];
 
   return (
@@ -85,7 +85,7 @@ export function Contributions({ data }: { data: Data }) {
           <div key={x} data-week className={`flex min-w-0 flex-1 flex-col gap-[2px] sm:gap-[3px] ${phoneHidden(x)}`}>
             {week.map((day, y) =>
               x === weeks - 1 && y === todayY ? (
-                <Trigger key={y} cell={cellProps(day, x, y)} label={label} copy={game} />
+                <Trigger key={y} cell={cellProps(day, x, y)} label={label} cursor={cursor} copy={game} />
               ) : (
                 <span key={y} {...cellProps(day, x, y)} />
               ),

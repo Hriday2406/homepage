@@ -51,7 +51,7 @@ export function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      data-cursor="Copy"
+      data-cursor={site.labels.copy}
       data-magnetic
       className="btn-fill inline-flex min-h-[46px] items-center gap-2 rounded-full bg-ac px-5 font-mono text-[13px] tracking-[0.1em] text-on uppercase [--fill:var(--color-dtx)]"
     >
@@ -59,7 +59,7 @@ export function CopyEmail() {
         <rect x="9" y="9" width="11" height="11" rx="2" />
         <path d="M5 15V5a1 1 0 0 1 1-1h10" />
       </svg>
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? site.labels.copied : site.labels.copy}</span>
     </button>
   );
 }
@@ -136,7 +136,7 @@ export function Contact() {
             <p className="mt-2 text-[15px] text-dmu">{contact.footerLine}</p>
           </div>
           <nav aria-label="Footer" className="flex-[1_1_140px]">
-            <p className={footLabel}>Menu</p>
+            <p className={footLabel}>{site.labels.menu}</p>
             <ul className="flex flex-col gap-1.5 text-[15px]">
               {site.nav.slice(0, 4).map((l) => (
                 <li key={l.href}>
@@ -147,13 +147,13 @@ export function Contact() {
               ))}
               <li>
                 <a href="/resume" className="transition-colors hover:text-acd">
-                  <Roll>Resume</Roll>
+                  <Roll>{site.labels.resume}</Roll>
                 </a>
               </li>
             </ul>
           </nav>
           <div className="flex-[1_1_140px]">
-            <p className={footLabel}>Socials</p>
+            <p className={footLabel}>{site.labels.socials}</p>
             <ul className="flex flex-col gap-1.5 text-[15px]">
               {site.socials.map((s) => (
                 <li key={s.href}>
@@ -165,7 +165,7 @@ export function Contact() {
             </ul>
           </div>
           <div className="flex-[1_1_160px]">
-            <p className={footLabel}>Local time</p>
+            <p className={footLabel}>{site.labels.localTime}</p>
             <p className="text-[15px]">
               <LocalTime />
             </p>

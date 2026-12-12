@@ -17,9 +17,9 @@ const personJsonLd = {
   "@type": "Person",
   name: `${site.name.first} ${site.name.last}`,
   url: site.url,
-  jobTitle: "Tech Lead",
-  worksFor: { "@type": "Organization", name: "RetailOne.ai" },
-  address: { "@type": "PostalAddress", addressLocality: "Noida", addressCountry: "IN" },
+  jobTitle: site.job.title,
+  worksFor: { "@type": "Organization", name: site.job.company },
+  address: { "@type": "PostalAddress", addressLocality: site.location.city, addressCountry: site.location.countryCode },
   sameAs: site.socials.map((s) => s.href),
 };
 

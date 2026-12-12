@@ -32,6 +32,8 @@ The contributions grid in About reads `GITHUB_TOKEN` from a `.env` file at the r
 
 ### Editing content
 
+**[CONTENT.md](CONTENT.md) explains every field in `site.ts`:** where it shows, how long it can be, and what the code fills in for you. The short version:
+
 - In any heading, wrap words in `*asterisks*` to set them in the italic serif accent: `"The *path* so far."`
 - Projects: set `href: null` on a link that isn't ready. It shows as plain text, never a dead link.
 - Add a screenshot by putting it in `public/projects/` and setting `image: "/projects/name.webp"` on the project.

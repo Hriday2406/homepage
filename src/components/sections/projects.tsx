@@ -34,7 +34,7 @@ function Shot({ project, sizes }: { project: Project; sizes: string }) {
   ) : (
     <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
       <span className="text-[clamp(32px,8vw,44px)] leading-none font-semibold tracking-[-0.04em] text-ink/70">{project.name}</span>
-      <span className="font-mono text-xs tracking-[0.1em] text-mu2 uppercase">Screenshot soon</span>
+      <span className="font-mono text-xs tracking-[0.1em] text-mu2 uppercase">{site.projects.noImage}</span>
     </span>
   );
 }
@@ -132,7 +132,7 @@ function DesktopList({ projects }: { projects: Project[] }) {
             key={p.name}
             data-row={i}
             data-reveal
-            data-cursor={p.primary.href ? undefined : "Soon"}
+            data-cursor={p.primary.href ? undefined : site.projects.cursor.soon}
             onMouseEnter={() => hover(i)}
             onFocus={() => hover(i)}
             className="relative flex items-start gap-10 border-b border-ln py-9"
@@ -171,7 +171,7 @@ function DesktopList({ projects }: { projects: Project[] }) {
               </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2 pt-6 font-mono text-[13px] tracking-[0.14em] uppercase">
-              <ProjectLink link={p.primary} stretch cursor="View" className={`transition-colors ${on ? "text-act" : "text-ink"}`} />
+              <ProjectLink link={p.primary} stretch cursor={site.projects.cursor.open} className={`transition-colors ${on ? "text-act" : "text-ink"}`} />
               {p.secondary && <ProjectLink link={p.secondary} className="relative text-mu" />}
             </div>
             {/* An accent rule grows along the bottom of the hovered row */}
@@ -309,6 +309,15 @@ function MobileCards({ projects }: { projects: Project[] }) {
                   </li>
                 ))}
               </ul>
+              {/* The second link (usually the code), on its own row under a rule, tall enough to tap */}
+              {p.secondary && (
+                <div className="mt-1 border-t border-dline">
+                  <ProjectLink
+                    link={p.secondary}
+                    className="inline-flex min-h-11 items-center font-mono text-xs tracking-[0.14em] text-dmu uppercase transition-colors hover:text-acd"
+                  />
+                </div>
+              )}
             </div>
             {/* Darkens as the next card covers this one */}
             <span data-card-shade aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[28px] bg-black opacity-0" />
@@ -338,7 +347,7 @@ function Stamp() {
         <circle cx="120" cy="120" r="76" fill="none" stroke="currentColor" />
         <text className="fill-current font-mono text-[17px] font-semibold uppercase">
           <textPath href="#stamp-ring" textLength={STAMP_RING - 14} lengthAdjust="spacing">
-            Shipped ✦ Shipped ✦ Shipped ✦
+            {Array(3).fill(`${site.projects.stamp} ✦`).join(" ")}
           </textPath>
         </text>
         {/* The star as a shape, so it sits exactly in the middle (a font's ✦ leans and rides its baseline) */}

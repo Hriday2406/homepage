@@ -23,10 +23,12 @@ type Props = {
   /** The cell's class and data attributes, as the other cells have them. */
   cell: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string | number | undefined>;
   label: string;
+  /** The custom cursor's word over the cell. */
+  cursor: string;
   copy: GameCopy;
 };
 
-export function Trigger({ cell, label, copy }: Props) {
+export function Trigger({ cell, label, cursor, copy }: Props) {
   const playable = useSyncExternalStore(subscribe, canPlay, onServer);
   if (!playable) return <span {...cell} />;
 
@@ -41,7 +43,7 @@ export function Trigger({ cell, label, copy }: Props) {
       type="button"
       {...cell}
       className={`${cell.className} contrib-play`}
-      data-cursor="Play"
+      data-cursor={cursor}
       aria-label={fill(label, { s: DURATION_S })}
       onClick={start}
     />

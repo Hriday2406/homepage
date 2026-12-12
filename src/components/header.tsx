@@ -27,9 +27,9 @@ export function Header() {
             <circle cx="12" cy="12" r="9.5" />
             <path d="M14.8 9.4a3.6 3.6 0 1 0 0 5.2" />
           </svg>
-          {/* Rolls up to the full name on hover */}
-          <Roll className="whitespace-nowrap" hover={`hriday ${site.name.last.toLowerCase()}`}>
-            hriday.dev
+          {/* The domain, rolling up to the full name on hover */}
+          <Roll className="whitespace-nowrap" hover={`${site.name.first} ${site.name.last}`.toLowerCase()}>
+            {new URL(site.url).host}
           </Roll>
         </a>
 

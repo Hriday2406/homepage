@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { site, workTotal } from "@/content/site";
 import { stack } from "@/content/stack";
 import { Rich } from "@/lib/rich";
+import { fill } from "@/lib/template";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -72,7 +73,7 @@ export function Work() {
             <div key={area.title} className="flex flex-wrap gap-x-16 gap-y-6 border-b border-ln py-11">
               <div data-reveal className="min-w-0 flex-[1_1_340px]">
                 <p className="mb-3 font-mono text-[13px] text-act">
-                  {pad(i + 1)} · {pad(area.items.length)} items
+                  {pad(i + 1)} · {fill(work.areaCount, { n: pad(area.items.length) })}
                 </p>
                 <h3 className="text-[clamp(32px,3.4vw,48px)] leading-[1.05] font-semibold tracking-[-0.035em] text-ink">{area.title}</h3>
                 <p className="mt-3 text-mu">{area.summary}</p>

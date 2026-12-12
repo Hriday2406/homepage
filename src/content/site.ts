@@ -1,6 +1,7 @@
 // All of the site's words live here. Edit this file to change content;
 // the components only handle layout. In headings, wrap a word in *asterisks*
 // to set it in the italic serif accent, e.g. "The *path* so far."
+// CONTENT.md at the repo root explains every field: where it shows and how long it can be.
 
 export type Link = { label: string; href: string | null };
 
@@ -35,7 +36,10 @@ export const site = {
   name: { first: "Hriday", last: "Budhiraja" },
   url: "https://hriday.dev",
   email: "hriday2602@gmail.com",
-  location: "Noida, India",
+  // Where you are and what you do now. Not shown as text: search engines read these from the
+  // page's structured data (the Person schema in page.tsx). Update them when you change jobs.
+  location: { city: "Noida", countryCode: "IN" },
+  job: { title: "Tech Lead", company: "RetailOne.ai" },
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
   resumeUrl: "https://drive.google.com/file/d/144NiEE5Pb9dqhYSF3_rW1v0gRJzwYZmu/view",
@@ -43,6 +47,17 @@ export const site = {
     { label: "LinkedIn", href: "https://linkedin.com/in/hriday-budhiraja/" },
     { label: "GitHub", href: "https://github.com/Hriday2406" },
   ],
+
+  // Interface words used in more than one place: the hero, the open menu and the footer.
+  labels: {
+    resume: "Resume",
+    menu: "Menu",
+    socials: "Socials",
+    localTime: "Local time",
+    sayHello: "Say hello",
+    copy: "Copy",
+    copied: "Copied",
+  },
 
   seo: {
     title: "Hriday Budhiraja · Full-stack engineer building production AI systems",
@@ -62,6 +77,8 @@ export const site = {
   hero: {
     tagline: "Full-stack engineer building production AI systems, and the apps around them.",
     roles: "AI systems · Mobile · Platform",
+    // The first two buttons under the tagline. The third is labels.resume.
+    buttons: { work: "See my work", contact: "Contact" },
     badge: "TECH LEAD • RETAILONE.AI • NOIDA •",
     // Drafting notes in the hero's bottom corners: where I am, and this page as sheet 00 of
     // the five numbered sections.
@@ -103,6 +120,8 @@ export const site = {
       tip: { total: "{n} contributions", one: "1 contribution" },
       game: {
         label: "Play a {s}-second snake game on this grid",
+        // The custom cursor's word over today's square.
+        cursor: "Play",
         started: "Game started. Arrow keys to move, Escape to end.",
         status: "{time} · {n} contributions eaten · esc to end",
         bite: "merge conflict −{s}s",
@@ -189,6 +208,8 @@ export const site = {
       { value: "5", label: "Areas I work across" },
     ],
     totalLabel: "Things built or led",
+    // Above each area's title, after its number: "01 · 05 items". {n} is the area's item count.
+    areaCount: "{n} items",
     // The ruler in the left margin: its ends, with a tick for each month between them.
     ruler: { from: "Intern", to: "Tech lead", months: 10 },
     areas: [
@@ -274,6 +295,12 @@ export const site = {
     label: "04 — Projects",
     heading: "Things I've *shipped*",
     earlier: { label: "Earlier learning projects on GitHub →", href: "https://github.com/Hriday2406?tab=repositories" },
+    // In place of a screenshot, for a project without an image.
+    noImage: "Screenshot soon",
+    // The custom cursor's word over a project row: with a working main link, and without one.
+    cursor: { open: "View", soon: "Soon" },
+    // The faint stamp beside the heading, three times round its ring. One short word.
+    stamp: "Shipped",
     items: [
       {
         name: "Expensify",

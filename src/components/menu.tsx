@@ -322,7 +322,7 @@ export function Menu() {
           {/* Beside the close button: 48px for it plus a 12px gap, from the same right edge (spot) */}
           <ThemeToggle className="absolute top-6 right-[80px] sm:right-[104px] lg:top-7 lg:right-[120px]" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-28 pb-10 lg:pt-[max(7rem,16vh)] sm:px-10 lg:px-14">
-            <p className="eyebrow mb-4 text-xs text-dmu">Menu</p>
+            <p className="eyebrow mb-4 text-xs text-dmu">{site.labels.menu}</p>
             <nav aria-label="Menu">
               <ul ref={itemsRef} className="border-t border-dline">
                 {site.nav.map((link, i) => {
@@ -361,7 +361,7 @@ export function Menu() {
 
             <div ref={metaRef} className="mt-auto grid gap-8 pt-12 sm:grid-cols-2">
               <div>
-                <p className={metaLabel}>Socials</p>
+                <p className={metaLabel}>{site.labels.socials}</p>
                 <ul className="flex flex-col gap-1.5 text-[15px]">
                   {site.socials.map((s) => (
                     <li key={s.href}>
@@ -371,13 +371,13 @@ export function Menu() {
                     </li>
                   ))}
                 </ul>
-                <p className={`${metaLabel} mt-7`}>Local time</p>
+                <p className={`${metaLabel} mt-7`}>{site.labels.localTime}</p>
                 <p className="text-[15px]">
                   <LocalTime />
                 </p>
               </div>
               <div>
-                <p className={metaLabel}>Say hello</p>
+                <p className={metaLabel}>{site.labels.sayHello}</p>
                 <a href={`mailto:${site.email}`} className="text-[15px] break-all transition-colors hover:text-acd">
                   {site.email}
                 </a>
@@ -388,7 +388,7 @@ export function Menu() {
                     href="/resume"
                     className="btn-fill inline-flex min-h-12 items-center rounded-full border border-acd px-5 font-mono text-xs tracking-[0.14em] text-acd uppercase transition-colors [--fill:var(--color-acd)] hover:text-dk"
                   >
-                    <Roll>Resume ↗</Roll>
+                    <Roll>{site.labels.resume} ↗</Roll>
                   </a>
                 </div>
               </div>
