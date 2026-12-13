@@ -116,9 +116,9 @@ export function Hero() {
           </a>
         </div>
 
-        {/* No delay: rises with the name. It's the largest text on the screen, so it's what
-            Largest Contentful Paint measures, and held back it scored about 4 s on a phone. */}
-        <p className="rise mt-10 max-w-[540px] text-[clamp(20px,1.8vw,25px)] leading-[1.4] text-tx">
+        {/* Never fully transparent while it waits (rise-lit in globals.css): it's the largest
+            text on the screen, so it's what Largest Contentful Paint measures. */}
+        <p className="rise rise-lit mt-10 max-w-[540px] text-[clamp(20px,1.8vw,25px)] leading-[1.4] text-tx" style={delay(0.75)}>
           {site.hero.tagline}
         </p>
         <p className="rise eyebrow mt-7 text-[14px] text-act" style={delay(0.85)}>
