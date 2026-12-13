@@ -33,8 +33,10 @@
 
 /* Light (cream) theme */
 :root {
-  /* Height of a section's curved bottom edge (Curve in ui.tsx); the footer tucks up behind the last one */
-  --curve-h: clamp(72px, 10vw, 170px);
+  /* Height of a section's curved bottom edge (Curve in ui.tsx); the footer tucks up behind the
+     last one. A tenth of the screen's width, so phones get the same gentle curve as desktop;
+     the floor only matters below 440px wide. */
+  --curve-h: clamp(44px, 10vw, 170px);
   --pg: #f3eee5;
   --ink: #0e0d0b;
   --tx: #1a1816;

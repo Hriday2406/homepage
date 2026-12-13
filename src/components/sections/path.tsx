@@ -10,7 +10,7 @@ export function Path() {
       <Backdrop className="contours-mask">
         <div data-parallax="0.15" className="contours absolute inset-x-0 -inset-y-[20%]" />
       </Backdrop>
-      <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(24px,4vw,64px)] sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1280px] px-5 pt-[clamp(40px,4vw,64px)] sm:px-8 lg:px-12">
         <p data-reveal className="eyebrow mb-5 text-center text-acd">
           {path.label}
         </p>

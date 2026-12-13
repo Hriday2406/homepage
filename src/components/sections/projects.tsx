@@ -364,7 +364,7 @@ export function Projects() {
   const { projects } = site;
   return (
     <section id="projects" className="relative bg-pg">
-      <div className="relative mx-auto max-w-[1280px] px-5 py-[clamp(72px,9vw,140px)] sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1280px] px-5 pt-[clamp(72px,9vw,140px)] pb-[clamp(56px,9vw,140px)] sm:px-8 lg:px-12">
         <Stamp />
         <p data-reveal className="eyebrow mb-5 text-act">
           {projects.label}
