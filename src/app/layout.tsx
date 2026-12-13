@@ -27,18 +27,22 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: site.url,
+    siteName: `${site.name.first} ${site.name.last}`,
+    locale: "en_IN",
     title: site.seo.title,
     description: site.seo.description,
   },
   twitter: { card: "summary_large_image", title: site.seo.title, description: site.seo.description },
+  // Google shows the site's icon beside its search results and wants one bigger than 48 px,
+  // hence the 192. The manifest is src/app/manifest.ts.
   icons: {
     icon: [
       { url: "/favicon/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: "/favicon/apple-touch-icon.png",
   },
-  manifest: "/favicon/site.webmanifest",
 };
 
 export const viewport: Viewport = {

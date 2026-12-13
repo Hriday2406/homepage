@@ -65,11 +65,14 @@ export function Hero() {
           <h1 className="font-semibold text-ink">
             <span className="sr-only">
               {first} {last}
-            </span>
+            </span>{" "}
             <span aria-hidden="true" data-hero-name className="inline-flex cursor-default flex-col items-center select-none">
               <span className="hero-line text-[clamp(76px,13.5vw,200px)] leading-[0.92] tracking-[-0.055em]">
                 {letters(first, 0)}
               </span>
+              {/* This space and the one before this span keep the heading's text as words for
+                  search engines: "Hriday Budhiraja Hriday Budhiraja", not "…BudhirajaHridayBudhiraja".
+                  Neither shows: a flex column drops this one, and the other starts the line. */}{" "}
               <span
                 data-weight
                 className="hero-line pl-[clamp(0px,6vw,96px)] font-serif text-[clamp(60px,11vw,160px)] leading-[1.05] font-light tracking-[-0.02em] italic"

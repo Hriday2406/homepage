@@ -12,15 +12,45 @@ import { Curve } from "@/components/ui";
 // grid in About stays current.
 export const revalidate = 86400;
 
-const personJsonLd = {
+// Structured data for search engines: the site (its name is the one Google shows above the
+// result), this page as a profile, and the person it's about. The @ids tie the three together.
+const fullName = `${site.name.first} ${site.name.last}`;
+const ids = { site: `${site.url}/#website`, page: `${site.url}/#profile`, person: `${site.url}/#person` };
+
+const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: `${site.name.first} ${site.name.last}`,
-  url: site.url,
-  jobTitle: site.job.title,
-  worksFor: { "@type": "Organization", name: site.job.company },
-  address: { "@type": "PostalAddress", addressLocality: site.location.city, addressCountry: site.location.countryCode },
-  sameAs: site.socials.map((s) => s.href),
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": ids.site,
+      url: site.url,
+      name: fullName,
+      alternateName: new URL(site.url).host,
+      inLanguage: "en",
+      publisher: { "@id": ids.person },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": ids.page,
+      url: site.url,
+      name: site.seo.title,
+      isPartOf: { "@id": ids.site },
+      mainEntity: { "@id": ids.person },
+    },
+    {
+      "@type": "Person",
+      "@id": ids.person,
+      name: fullName,
+      url: site.url,
+      description: site.hero.tagline,
+      jobTitle: site.job.title,
+      worksFor: { "@type": "Organization", name: site.job.company, url: site.job.companyUrl },
+      alumniOf: { "@type": "CollegeOrUniversity", name: site.school },
+      address: { "@type": "PostalAddress", addressLocality: site.location.city, addressCountry: site.location.countryCode },
+      knowsAbout: site.knowsAbout,
+      sameAs: site.socials.map((s) => s.href),
+    },
+  ],
 };
 
 // With motion on, the hero stays pinned underneath and the rest of the page slides
@@ -30,7 +60,7 @@ const personJsonLd = {
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
       <Menu />
       <main id="main" className="relative z-20">

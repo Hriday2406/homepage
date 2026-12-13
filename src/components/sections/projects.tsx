@@ -27,9 +27,14 @@ function ProjectLink({ link, className, stretch = false, cursor }: LinkProps) {
   );
 }
 
-function Shot({ project, sizes }: { project: Project; sizes: string }) {
+/**
+ * decorative empties the alt text, for the desktop hover card: it's hidden from screen readers
+ * and repeats the phone cards' screenshots, so only those describe them.
+ */
+function Shot({ project, sizes, decorative = false }: { project: Project; sizes: string; decorative?: boolean }) {
+  const alt = decorative ? "" : `Screenshot of ${project.name}: ${project.tagline}`;
   return project.image ? (
-    <Image src={project.image} alt={`${project.name} screenshot`} fill sizes={sizes} className="object-cover object-top" />
+    <Image src={project.image} alt={alt} fill sizes={sizes} className="object-cover object-top" />
   ) : (
     <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
       <span className="text-[clamp(32px,8vw,44px)] leading-none font-semibold tracking-[-0.04em] text-ink/70">{project.name}</span>
@@ -195,7 +200,7 @@ function DesktopList({ projects }: { projects: Project[] }) {
               key={p.name}
               className={`absolute inset-0 transition-[opacity,scale] duration-700 ease-out ${i === shot ? "scale-100 opacity-100" : "scale-105 opacity-0"}`}
             >
-              <Shot project={p} sizes="520px" />
+              <Shot project={p} sizes="520px" decorative />
             </div>
           ))}
         </div>

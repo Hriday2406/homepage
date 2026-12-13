@@ -37,17 +37,33 @@ export const site = {
   name: { first: "Hriday", last: "Budhiraja" },
   url: "https://hriday.dev",
   email: "hriday2602@gmail.com",
-  // Where you are and what you do now. Not shown as text: search engines read these from the
-  // page's structured data (the Person schema in page.tsx). Update them when you change jobs.
+  // Where you are, what you do now, where you studied and what you work on. Not shown as text:
+  // search engines read these from the page's structured data (the Person schema in page.tsx).
+  // Update them when you change jobs.
   location: { city: "Noida", countryCode: "IN" },
-  job: { title: "Tech Lead", company: "retailone.ai" },
+  job: { title: "Tech Lead", company: "retailone.ai", companyUrl: "https://retailone.ai" },
+  school: "MGM College of Engineering & Technology",
+  knowsAbout: [
+    "AI systems",
+    "Retrieval-augmented generation",
+    "Full-stack development",
+    "Mobile app development",
+    "WhatsApp automation",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "Ionic",
+    "Capacitor",
+    "PostgreSQL",
+  ],
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",
   // The PDF is served from the site itself: put it in public/ under this name.
   // Restart `npm run dev` after changing this line.
   resumeUrl: "/Hriday-Budhiraja-Resume.pdf",
   socials: [
-    { label: "LinkedIn", href: "https://linkedin.com/in/hriday-budhiraja/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/hriday-budhiraja/" },
     { label: "GitHub", href: "https://github.com/Hriday2406" },
   ],
 
@@ -65,7 +81,7 @@ export const site = {
   seo: {
     title: "Hriday Budhiraja · Full-stack engineer shipping AI systems",
     description:
-      "Tech Lead at retailone.ai in Noida, India. I build production AI systems, like a mall concierge live at multiple malls and open markets, and the apps and platforms around them.",
+      "Tech Lead at retailone.ai in Noida, India. I build production AI systems, like a mall concierge live at malls and open markets, and the apps around them.",
   },
 
   // The note shows beside each entry in the open menu; {n} becomes that section's count.
