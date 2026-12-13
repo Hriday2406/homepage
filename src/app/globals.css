@@ -565,8 +565,19 @@
 
 /* The grid filling in (motion/scroll.ts, grids): data-hidden holds every square back as a
    small empty cell; data-revealing lets each one go after its own delay (--d), popping up
-   first and taking its colour a moment later. */
+   first and taking its colour a moment later.
+   The pop runs through --pop, which sets each square's opacity and scale, rather than
+   animating those two directly. Animated directly, every square would get its own GPU layer,
+   hundreds of them made at once as the grid scrolls in, and scrolling stutters. A custom
+   property is animated on the main thread, and the grid stays one layer. Browsers without
+   @property show the squares at once. */
+@property --pop {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 [data-contrib][data-hidden] .contrib-cell {
+  --pop: 0;
   opacity: 0;
   scale: 0.2;
   background: var(--ln);
@@ -577,10 +588,12 @@
   opacity: 0;
   translate: 0 6px;
 }
-[data-contrib][data-revealing] .contrib-cell {
+/* --pop overshoots 1 on the way, so the square swells a little past full size before settling */
+[data-contrib][data-revealing] .contrib-cell:not([data-none]) {
+  opacity: min(1, var(--pop) * 1.6);
+  scale: calc(0.2 + 0.8 * var(--pop));
   transition:
-    opacity 0.3s ease var(--d, 0s),
-    scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s),
+    --pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s),
     background-color 0.5s ease calc(var(--d, 0s) + 0.25s);
 }
 [data-contrib][data-revealing] :is([data-month], [data-contrib-hint]) {
