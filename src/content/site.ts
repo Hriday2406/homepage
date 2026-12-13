@@ -41,7 +41,11 @@ export const site = {
   // search engines read these from the page's structured data (the Person schema in page.tsx).
   // Update them when you change jobs.
   location: { city: "Noida", countryCode: "IN" },
-  job: { title: "Tech Lead", company: "retailone.ai", companyUrl: "https://retailone.ai" },
+  job: {
+    title: "Tech Lead",
+    company: "retailone.ai",
+    companyUrl: "https://retailone.ai",
+  },
   school: "MGM College of Engineering & Technology",
   knowsAbout: [
     "AI systems",
@@ -63,7 +67,10 @@ export const site = {
   // Restart `npm run dev` after changing this line.
   resumeUrl: "/Hriday-Budhiraja-Resume.pdf",
   socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/hriday-budhiraja/" },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/hriday-budhiraja/",
+    },
     { label: "GitHub", href: "https://github.com/Hriday2406" },
   ],
 
@@ -168,7 +175,13 @@ export const site = {
           cancel: "Not now",
         },
         // The touch pad under the grid during a game.
-        pad: { up: "Up", down: "Down", left: "Left", right: "Right", stop: "Stop" },
+        pad: {
+          up: "Up",
+          down: "Down",
+          left: "Left",
+          right: "Right",
+          stop: "Stop",
+        },
         started: "Game started. Arrow keys to move, Escape to end.",
         status: "{time} · {n} eaten · esc to stop",
         statusTouch: "{time} · {n} eaten",
@@ -229,6 +242,13 @@ export const site = {
         title: "Full-Stack Intern",
         org: "retailone.ai, Noida",
         note: "Joined in March 2025.",
+      },
+      {
+        year: "2025",
+        tag: "Recognition",
+        title: "Certificate of Appreciation",
+        org: "retailone.ai, from the founder & CEO",
+        note: "Under three months into my internship, for the no-code website builder, end-to-end video support and the app roll-out.",
       },
       {
         year: "2025",
@@ -474,6 +494,18 @@ export const site = {
         secondary: {
           label: "Code",
           href: "https://github.com/Hriday2406/tally-xlsx",
+        },
+      },
+      {
+        name: "Second Serve Delhi",
+        tagline: "Site for a food-rescue non-profit",
+        description:
+          "A Delhi non-profit that gets surplus food from cafés and restaurants to people who need it, the same day. I built its website to bring in volunteers and food partners.",
+        stack: ["React", "Vite", "TypeScript"],
+        image: "/projects/second-serve-delhi.webp",
+        primary: {
+          label: "Visit site",
+          href: "https://secondservedelhi.com/",
         },
       },
       {
