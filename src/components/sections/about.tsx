@@ -13,7 +13,7 @@ export async function About() {
       id="about"
       className="relative rounded-t-[28px] border-t border-ln bg-pg shadow-[0_-30px_60px_-30px_rgba(0,0,0,0.35)] lg:rounded-t-[44px]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-wrap gap-x-16 gap-y-10 px-5 pt-[clamp(72px,9vw,140px)] pb-[clamp(56px,9vw,140px)] sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap gap-x-16 gap-y-10 px-5 pt-[clamp(72px,9vw,140px)] pb-[clamp(56px,4vw,72px)] sm:px-8 lg:px-12">
         <div className="min-w-0 flex-[1_1_380px]">
           <p data-reveal className="eyebrow mb-5 text-act">
             {about.label}
