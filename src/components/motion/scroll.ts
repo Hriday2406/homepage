@@ -39,18 +39,42 @@ export function* headings() {
   }
 }
 
-/** data-words: a paragraph brightens word by word as it scrolls up the screen. */
+/**
+ * When a word-by-word text starts lighting (its top this far down the screen) and when it's
+ * all lit (its bottom this far down). The further apart, the more scrolling it takes, so the
+ * slower the wave moves.
+ */
+const WORDS_START = "top 85%";
+const WORDS_END = "bottom 55%";
+
+/**
+ * data-words: a paragraph lights up word by word as it scrolls up the screen, with an accent
+ * wave at the edge of what's been read. This runs each word's --lit from 0 to 1; CSS turns
+ * that into its opacity and colour (.lit-word in globals.css), never dimmer than contrast
+ * guidelines allow.
+ *
+ * Paragraphs that share a parent (About's) light as one text, from the first one's top to the
+ * last one's bottom, so a single wave runs through them in turn. Lit separately, their ranges
+ * overlapped and each had a wave going at once.
+ */
 export function* words() {
+  const groups = new Map<Element, HTMLElement[]>();
   for (const el of all("[data-words]")) {
-    const split = SplitText.create(el, { type: "words", tag: "span", aria: "none" });
+    const parent = el.parentElement ?? el;
+    groups.set(parent, [...(groups.get(parent) ?? []), el]);
+  }
+  for (const paragraphs of groups.values()) {
+    const words = paragraphs.flatMap(
+      (el) => SplitText.create(el, { type: "words", tag: "span", aria: "none", wordsClass: "lit-word" }).words,
+    );
     gsap.fromTo(
-      split.words,
-      { opacity: 0.2 },
+      words,
+      { "--lit": 0 },
       {
-        opacity: 1,
+        "--lit": 1,
         ease: "none",
         stagger: 0.04,
-        scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+        scrollTrigger: { trigger: paragraphs[0], start: WORDS_START, endTrigger: paragraphs.at(-1), end: WORDS_END, scrub: true },
       },
     );
     yield;

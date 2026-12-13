@@ -23,6 +23,9 @@
   /* The column lines and warm glow behind the hero, at their dark-theme strength */
   --dgrid: rgba(237, 231, 220, 0.045);
   --dglow: rgba(255, 107, 79, 0.1);
+  /* The dimmest a word-by-word paragraph's words start (.lit-word): the lowest opacity at
+     which they all still meet WCAG AA contrast, on the cream page as well as the dark one */
+  --words-dim: 0.72;
 }
 
 /* Light (cream) theme */
@@ -334,6 +337,19 @@
     overflow: clip;
     padding: 0.05em 0.08em 0.2em;
     margin: -0.05em -0.08em -0.2em;
+  }
+
+  /* A word in a paragraph that lights up as it's read (data-words). Motion runs --lit from 0
+     to 1, a word at a time. In the first half the word fades up from --words-dim to full; in
+     the second it takes the accent and lets it go again, strongest two-thirds of the way
+     (the 6 and 3 below set how fast it comes and goes), so an accent wave runs through the
+     paragraph at the edge of what's been read. The accent only shows once the word is fully
+     opaque, where it meets contrast too. Without --lit (no JavaScript, reduced motion) the
+     word is simply lit. */
+  .lit-word {
+    --l: var(--lit, 1);
+    opacity: calc(var(--words-dim) + (1 - var(--words-dim)) * min(1, var(--l) * 2));
+    color: color-mix(in oklab, var(--act) calc(clamp(0, min((var(--l) - 0.5) * 6, (1 - var(--l)) * 3), 1) * 100%), currentColor);
   }
 }
 
