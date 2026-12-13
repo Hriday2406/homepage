@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { site, workTotal } from "@/content/site";
 import { getLenis, gsap, reducedMotion, scrollToHash } from "@/lib/gsap";
+import { pad } from "@/lib/template";
 import { CopyEmail, LocalTime } from "./sections/contact";
 import { ThemeToggle } from "./theme";
 import { Backdrop, Roll } from "./ui";
@@ -25,8 +26,6 @@ const bar = "absolute h-[1.6px] w-5 rounded-full bg-current";
 const line = "absolute right-0 h-[1.6px] rounded-full bg-current transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none";
 const LONG = 20;
 const SHORT = 12;
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 // What {n} stands for in each menu note (site.ts, nav).
 const counts: Record<string, number> = { "#work": workTotal, "#projects": site.projects.items.length };
@@ -312,7 +311,7 @@ export function Menu() {
           <Backdrop>
             <div className="menu-bg grain absolute inset-0" />
             <div className="absolute top-12 right-11 sm:right-14 lg:top-[52px] lg:right-[72px]">
-              <svg viewBox="0 0 1800 1800" fill="none" stroke="#ede7dc" className="absolute top-0 left-0 size-[1800px] -translate-x-1/2 -translate-y-1/2">
+              <svg viewBox="0 0 1800 1800" fill="none" className="absolute top-0 left-0 size-[1800px] stroke-dtx -translate-x-1/2 -translate-y-1/2">
                 {RIPPLES.map(({ r, opacity }) => (
                   <circle key={r} data-ripple cx="900" cy="900" r={r} strokeOpacity={opacity} />
                 ))}

@@ -2,9 +2,7 @@ import type { CSSProperties } from "react";
 import { site, workTotal } from "@/content/site";
 import { stack } from "@/content/stack";
 import { Rich } from "@/lib/rich";
-import { fill } from "@/lib/template";
-
-const pad = (n: number) => String(n).padStart(2, "0");
+import { fill, pad } from "@/lib/template";
 
 export function Work() {
   const { work } = site;

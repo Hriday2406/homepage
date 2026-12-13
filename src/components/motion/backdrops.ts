@@ -7,9 +7,8 @@
 // - data-rings: its circles draw themselves in once, from the inside out
 // With reduced motion none of this runs, and every graphic simply sits still.
 
-import { gsap } from "@/lib/gsap";
+import { all, gsap } from "@/lib/gsap";
 
-const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 const sectionOf = (el: HTMLElement) => el.closest<HTMLElement>("section, footer") ?? el;
 
 export function backdrops() {

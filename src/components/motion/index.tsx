@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, reducedMotion, ScrollTrigger, setLenis } from "@/lib/gsap";
+import { gsap, reducedMotion, ScrollTrigger, setLenis, type Cleanup } from "@/lib/gsap";
 import { hero } from "./hero";
 import { counters, curves, grids, headings, lines, reveals, timeline, words } from "./scroll";
 import { fills, magnetic } from "./pointer";
@@ -30,8 +30,6 @@ import { backdrops } from "./backdrops";
  * The custom cursor, menu, project list and snake game run their own effects.
  * Nothing here runs when the visitor asks for reduced motion.
  */
-type Cleanup = () => void;
-
 export function Motion() {
   useEffect(() => {
     if (reducedMotion()) return;

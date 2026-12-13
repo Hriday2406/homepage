@@ -1,9 +1,6 @@
-import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import { ThemeToggle } from "./theme";
-import { Roll } from "./ui";
-
-const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
+import { delay, Roll } from "./ui";
 
 /** The bar at the top of the hero. It slides away on scroll and the floating menu button (menu.tsx) takes over. */
 export function Header() {

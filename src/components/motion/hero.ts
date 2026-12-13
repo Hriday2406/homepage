@@ -1,9 +1,7 @@
 // Hero motion: pinning it while About slides over, the header sliding away, the
 // pointer spotlight and the serif surname's reactive weight.
 
-import { finePointer, gsap, ScrollTrigger } from "@/lib/gsap";
-
-type Cleanup = () => void;
+import { finePointer, gsap, ScrollTrigger, type Cleanup } from "@/lib/gsap";
 
 export function hero(): Cleanup | undefined {
   const hero = document.querySelector<HTMLElement>("[data-hero]");

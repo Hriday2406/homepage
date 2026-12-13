@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import { Header } from "../header";
-import { Roll } from "../ui";
-
-const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
+import { delay, Roll } from "../ui";
 
 /**
  * One span per letter for the intro in globals.css (.hero-char): --i orders the letters

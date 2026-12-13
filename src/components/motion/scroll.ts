@@ -1,9 +1,7 @@
 // Scroll-driven reveals, switched on by data attributes in the markup.
 
-import { finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { all, finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { curvePath, edgePath } from "@/components/ui";
-
-const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 
 /**
  * data-split: a heading's letters come up into place from just below their word, which
@@ -103,7 +101,7 @@ export function lines() {
  * straight edge as it scrolls past.
  */
 export function curves() {
-  const paths = gsap.utils.toArray<SVGPathElement>("path[data-curve]");
+  const paths = all<SVGPathElement>("path[data-curve]");
   // How far it flattens, as a share of its full depth: it stays visibly curved throughout.
   const FLATTEST = 40;
   const draw = (path: SVGPathElement, depth: number) => {

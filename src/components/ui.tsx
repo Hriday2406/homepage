@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+/** When an intro played by CSS (.rise and .drop in globals.css) starts, in seconds. */
+export const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 
 /**
  * Text that rolls up to a second copy when its link or button is hovered or focused.

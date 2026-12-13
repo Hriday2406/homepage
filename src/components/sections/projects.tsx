@@ -6,9 +6,9 @@ import { site, type Link, type Project } from "@/content/site";
 import { finePointer, gsap } from "@/lib/gsap";
 import { advance, frameLoop, place, spring } from "@/lib/spring";
 import { Rich } from "@/lib/rich";
+import { pad } from "@/lib/template";
 
 const isExternal = (href: string) => href.startsWith("http");
-const pad = (n: number) => String(n).padStart(2, "0");
 const curtain = "ease-[cubic-bezier(0.76,0,0.24,1)]";
 
 type LinkProps = { link: Link; className: string; stretch?: boolean; cursor?: string };
@@ -265,14 +265,14 @@ function MobileCards({ projects }: { projects: Project[] }) {
       {projects.map((p, i) => (
         <article
           key={p.name}
-          className="sticky flex origin-top flex-col gap-4 rounded-[28px] bg-[#1f1d1a] p-3 text-dtx shadow-[0_-10px_30px_rgba(17,16,14,0.28)]"
+          className="sticky flex origin-top flex-col gap-4 rounded-[28px] bg-dcard p-3 text-dtx shadow-[0_-10px_30px_rgba(17,16,14,0.28)]"
           style={{ top: stickAt(i) }}
         >
           <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-ph">
             <div className="absolute inset-0">
               <Shot project={p} sizes="(max-width: 1024px) 100vw, 460px" />
             </div>
-            <span className="absolute top-3 left-3 rounded-full bg-[#11100e] px-3 py-1 font-mono text-xs text-dtx">
+            <span className="absolute top-3 left-3 rounded-full bg-on px-3 py-1 font-mono text-xs text-dtx">
               {pad(i + 1)}
             </span>
           </div>
@@ -287,7 +287,7 @@ function MobileCards({ projects }: { projects: Project[] }) {
                   href={p.primary.href}
                   aria-label={`${p.primary.label}: ${p.name}`}
                   {...(isExternal(p.primary.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ac text-on shadow-[0_0_16px_rgba(255,77,46,0.3)]"
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ac text-on shadow-[0_0_16px_color-mix(in_srgb,var(--ac)_30%,transparent)]"
                 >
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M13 6l6 6-6 6" />

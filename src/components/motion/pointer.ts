@@ -1,9 +1,7 @@
 // Pointer effects: the magnetic pull and the colour flood on buttons.
 
-import { finePointer, gsap } from "@/lib/gsap";
+import { all, finePointer, type Cleanup } from "@/lib/gsap";
 import { advance, frameLoop, spring } from "@/lib/spring";
-
-type Cleanup = () => void;
 
 function listen(el: HTMLElement, events: Record<string, (e: PointerEvent) => void>): Cleanup {
   const entries = Object.entries(events);
@@ -19,7 +17,7 @@ function listen(el: HTMLElement, events: Record<string, (e: PointerEvent) => voi
  */
 export function magnetic(): Cleanup | undefined {
   if (!finePointer()) return;
-  const cleanups = gsap.utils.toArray<HTMLElement>("[data-magnetic]").map((el) => {
+  const cleanups = all("[data-magnetic]").map((el) => {
     const pull = Number(el.dataset.magnetic) || 0.3;
     const x = spring(0, 180, 13);
     const y = spring(0, 180, 13);
@@ -55,7 +53,7 @@ export function magnetic(): Cleanup | undefined {
 
 /** .btn-fill: start the colour flood where the pointer came in, and drain it where it left. */
 export function fills(): Cleanup {
-  const cleanups = gsap.utils.toArray<HTMLElement>(".btn-fill").map((el) => {
+  const cleanups = all(".btn-fill").map((el) => {
     const at = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--fx", `${e.clientX - r.left}px`);

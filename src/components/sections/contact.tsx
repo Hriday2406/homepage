@@ -93,8 +93,7 @@ export function Contact() {
           data-rings
           viewBox="0 0 1400 1400"
           fill="none"
-          stroke="#ede7dc"
-          className="contact-rings absolute top-[calc(var(--curve-h)_+_clamp(32px,5vw,80px)_+_40px_+_clamp(64px,10vw,152px)_*_0.475)] left-1/2 aspect-square w-[min(1400px,260vw)] -translate-x-1/2 -translate-y-1/2"
+          className="contact-rings absolute stroke-dtx top-[calc(var(--curve-h)_+_clamp(32px,5vw,80px)_+_40px_+_clamp(64px,10vw,152px)_*_0.475)] left-1/2 aspect-square w-[min(1400px,260vw)] -translate-x-1/2 -translate-y-1/2"
         >
           {RINGS.map(({ r, opacity }) => (
             <circle

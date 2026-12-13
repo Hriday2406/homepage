@@ -9,6 +9,12 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, SplitText)
 
 export { gsap, ScrollTrigger, SplitText };
 
+/** Every element on the page that matches a selector, as an array. */
+export const all = <T extends Element = HTMLElement>(selector: string) => gsap.utils.toArray<T>(selector);
+
+/** Undoes what a motion setup did. */
+export type Cleanup = () => void;
+
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A mouse or trackpad, as opposed to touch: the cursor, magnetic pull, hover previews and the snake game need one. */

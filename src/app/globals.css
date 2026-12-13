@@ -2,6 +2,29 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Every colour is set once, in the three blocks below; the rest of this file and the
+   components refer to these variables (or their Tailwind names, from @theme). Two places
+   can't read CSS variables and repeat the values by hand: the browser bar colour in
+   app/layout.tsx and the link preview in app/opengraph-image.tsx. */
+
+/* The same in both themes: the accent, and the always-dark sections (path, contact, the open menu) */
+:root {
+  --ac: #ff4d2e;
+  /* The accent on dark backgrounds, a little lighter */
+  --acd: #ff6b4f;
+  /* Near-black: text on the accent, and small dark chips */
+  --on: #11100e;
+  --dtx: #ede7dc;
+  --dhead: #e8e1d5;
+  --dmu: #a59d90;
+  --dnote: #c9c1b4;
+  --dcard: #1e1c19;
+  --dline: rgba(237, 231, 220, 0.1);
+  /* The column lines and warm glow behind the hero, at their dark-theme strength */
+  --dgrid: rgba(237, 231, 220, 0.045);
+  --dglow: rgba(255, 107, 79, 0.1);
+}
+
 /* Light (cream) theme */
 :root {
   /* Height of a section's curved bottom edge (Curve in ui.tsx); the footer tucks up behind the last one */
@@ -22,8 +45,8 @@
   --grid: rgba(17, 16, 14, 0.045);
   --glow: rgba(255, 120, 80, 0.1);
   --dk: #151412;
-  --tkbg: #11100e;
-  --tktx: #ede7dc;
+  --tkbg: var(--on);
+  --tktx: var(--dtx);
   --act: #b8300f;
   --grain-opacity: 0.12;
   --grain-blend: multiply;
@@ -44,12 +67,12 @@
   --navb: rgba(237, 231, 220, 0.08);
   --ph: #2a2723;
   --phb: #3a3631;
-  --grid: rgba(237, 231, 220, 0.045);
-  --glow: rgba(255, 107, 79, 0.1);
+  --grid: var(--dgrid);
+  --glow: var(--dglow);
   --dk: #0b0a09;
   --tkbg: #f3eee5;
-  --tktx: #11100e;
-  --act: #ff6b4f;
+  --tktx: var(--on);
+  --act: var(--acd);
   --grain-opacity: 0.07;
   --grain-blend: screen;
 }
@@ -74,17 +97,17 @@
   --color-act: var(--act);
 
   /* Accent, the same in both themes */
-  --color-ac: #ff4d2e;
-  --color-on: #11100e;
-  --color-acd: #ff6b4f;
+  --color-ac: var(--ac);
+  --color-on: var(--on);
+  --color-acd: var(--acd);
 
-  /* Always-dark sections (path, contact) */
-  --color-dtx: #ede7dc;
-  --color-dhead: #e8e1d5;
-  --color-dmu: #a59d90;
-  --color-dnote: #c9c1b4;
-  --color-dcard: #1e1c19;
-  --color-dline: rgba(237, 231, 220, 0.1);
+  /* Always-dark sections (path, contact, the open menu) */
+  --color-dtx: var(--dtx);
+  --color-dhead: var(--dhead);
+  --color-dmu: var(--dmu);
+  --color-dnote: var(--dnote);
+  --color-dcard: var(--dcard);
+  --color-dline: var(--dline);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -108,11 +131,11 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: #ff4d2e;
-    color: #11100e;
+    background: var(--ac);
+    color: var(--on);
   }
   :focus-visible {
-    outline: 2px solid #ff6b4f;
+    outline: 2px solid var(--acd);
     outline-offset: 3px;
   }
 }
@@ -213,8 +236,8 @@
      glow, but fixed to the dark values, as this section is dark in both themes. */
   .contact-bg {
     background-image:
-      radial-gradient(720px 460px at 50% 34%, rgba(255, 107, 79, 0.1), transparent 70%),
-      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+      radial-gradient(720px 460px at 50% 34%, var(--dglow), transparent 70%),
+      linear-gradient(90deg, var(--dgrid) 1px, transparent 1px);
     background-size:
       100% 100%,
       calc(100% / 6) 100%;
@@ -223,8 +246,8 @@
      glow by the close button, fixed to the dark values as the panel is always dark */
   .menu-bg {
     background-image:
-      radial-gradient(420px 320px at 100% 0%, rgba(255, 107, 79, 0.1), transparent 70%),
-      linear-gradient(90deg, rgba(237, 231, 220, 0.045) 1px, transparent 1px);
+      radial-gradient(420px 320px at 100% 0%, var(--dglow), transparent 70%),
+      linear-gradient(90deg, var(--dgrid) 1px, transparent 1px);
     background-size:
       100% 100%,
       25% 100%;
@@ -296,7 +319,7 @@
 
   /* Hover spotlight in the hero */
   .spotlight {
-    background: radial-gradient(560px circle at var(--x, 50%) var(--y, 50%), rgba(255, 77, 46, 0.08), transparent 70%);
+    background: radial-gradient(560px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--ac) 8%, transparent), transparent 70%);
     opacity: 0;
     transition: opacity 0.8s ease;
   }
@@ -403,11 +426,11 @@
 /* The "now" dot on the timeline */
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 79, 0.45);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--acd) 45%, transparent);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 14px rgba(255, 107, 79, 0);
+    box-shadow: 0 0 0 14px transparent;
   }
 }
 .pulse {
@@ -434,16 +457,16 @@
   opacity: 0;
 }
 .contrib-cell[data-level="1"] {
-  background: color-mix(in oklab, #ff4d2e 30%, var(--ln));
+  background: color-mix(in oklab, var(--ac) 30%, var(--ln));
 }
 .contrib-cell[data-level="2"] {
-  background: color-mix(in oklab, #ff4d2e 50%, var(--ln));
+  background: color-mix(in oklab, var(--ac) 50%, var(--ln));
 }
 .contrib-cell[data-level="3"] {
-  background: color-mix(in oklab, #ff4d2e 75%, var(--ln));
+  background: color-mix(in oklab, var(--ac) 75%, var(--ln));
 }
 .contrib-cell[data-level="4"] {
-  background: #ff4d2e;
+  background: var(--ac);
 }
 /* Days outside the year: invisible at rest, empty floor while the game is played */
 .contrib-cell[data-none] {
@@ -461,14 +484,14 @@
   from {
     box-shadow:
       0 0 0 2px var(--pg),
-      0 0 0 4px #ff4d2e,
-      0 0 0 4px rgba(255, 77, 46, 0.55);
+      0 0 0 4px var(--ac),
+      0 0 0 4px color-mix(in srgb, var(--ac) 55%, transparent);
   }
   to {
     box-shadow:
       0 0 0 2px var(--pg),
-      0 0 0 4px #ff4d2e,
-      0 0 0 18px rgba(255, 77, 46, 0);
+      0 0 0 4px var(--ac),
+      0 0 0 18px transparent;
   }
 }
 :where([data-contrib]:not([data-playing])) .contrib-cell.contrib-play {
@@ -477,7 +500,7 @@
   background: var(--ink);
   box-shadow:
     0 0 0 2px var(--pg),
-    0 0 0 4px #ff4d2e;
+    0 0 0 4px var(--ac);
   animation: contrib-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
   transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -537,7 +560,7 @@
 /* A bitten-off piece flashes in the accent and fades back to floor */
 @keyframes contrib-bite {
   from {
-    background: #ff4d2e;
+    background: var(--ac);
   }
 }
 .contrib-cell[data-bite] {
@@ -596,7 +619,7 @@ html.has-cursor * {
   width: var(--ring);
   height: var(--ring);
   translate: calc(var(--rx, -200px) - 50%) calc(var(--ry, -200px) - 50%);
-  border: 1.5px solid #ff4d2e;
+  border: 1.5px solid var(--ac);
   transition:
     width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
@@ -607,7 +630,7 @@ html.has-cursor * {
   width: 10px;
   height: 10px;
   translate: calc(var(--px, -200px) - 50%) calc(var(--py, -200px) - 50%);
-  background: #ff4d2e;
+  background: var(--ac);
   /* A ring of page colour keeps the dot visible over accent-coloured buttons */
   box-shadow: 0 0 0 2px var(--pg);
   transition: opacity 0.2s ease;
@@ -630,7 +653,7 @@ html.has-cursor * {
   --ring: 104px;
 }
 .cursor:is([data-state="hover"], [data-state="label"]) .cursor-ring {
-  background-color: rgba(255, 77, 46, 0.14);
+  background-color: color-mix(in srgb, var(--ac) 14%, transparent);
 }
 .cursor[data-state="label"] .cursor-label {
   opacity: 1;

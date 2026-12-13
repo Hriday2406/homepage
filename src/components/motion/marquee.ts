@@ -8,14 +8,14 @@
 // smoothly through a stop instead of flipping from full speed one way to full speed the
 // other in a single frame.
 
-import { gsap } from "@/lib/gsap";
+import { all, type Cleanup } from "@/lib/gsap";
 
 /** How quickly the velocity catches up with its target, per second. */
 const RESPONSE = 5;
 /** Scroll steps smaller than this (px per frame) don't count as turning round; smooth scrolling wobbles that much as it settles. */
 const TURN_THRESHOLD = 0.5;
 
-function band(track: HTMLElement): (() => void) | undefined {
+function band(track: HTMLElement): Cleanup | undefined {
   const host = track.parentElement;
   const css = track.getAnimations()[0];
   if (!host || !css) return;
@@ -88,9 +88,8 @@ function band(track: HTMLElement): (() => void) | undefined {
   };
 }
 
-export function marquee() {
-  const cleanups = gsap.utils
-    .toArray<HTMLElement>("[data-marquee]")
+export function marquee(): Cleanup {
+  const cleanups = all("[data-marquee]")
     .map(band)
     .filter((fn) => fn !== undefined);
   return () => cleanups.forEach((fn) => fn());

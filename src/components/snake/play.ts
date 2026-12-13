@@ -243,7 +243,7 @@ export function play(trigger: HTMLElement, copy: GameCopy) {
       bestEl.replaceChildren();
       if (newBest) {
         chip = document.createElement("span");
-        chip.className = "inline-block rounded-full bg-ac px-3 py-1 text-[11px] tracking-[0.12em] text-[#11100e] uppercase";
+        chip.className = "inline-block rounded-full bg-ac px-3 py-1 text-[11px] tracking-[0.12em] text-on uppercase";
         chip.textContent = copy.newBest;
         bestEl.append(chip);
       } else if (best > 0) bestEl.textContent = fill(copy.best, { n: formatCount(best) });
