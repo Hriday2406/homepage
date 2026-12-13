@@ -44,6 +44,10 @@ The contributions grid in About reads `GITHUB_TOKEN` from a `.env` file at the r
 
 Dark is the default. Visitors can switch with the sun/moon button; the choice is remembered. Colours for each theme are CSS variables at the top of `globals.css`.
 
+### Fonts
+
+Geist and Geist Mono are cut down to the characters the site uses, which halves their size (`src/app/fonts/`, loaded in `layout.tsx`). A character outside that set, such as another alphabet or an emoji, shows in the fallback font. To add one, put it in the list in `scripts/subset-fonts.sh` and run `sh scripts/subset-fonts.sh` (it needs `pip install fonttools brotli`). Run it again after updating the `geist` package too. Fraunces comes straight from `@fontsource-variable/fraunces`, which already ships a Latin-only file.
+
 ### Contributions grid
 
 The grid adds up the accounts in `site.about.contributions.accounts`, day by day, on the server. The page is rebuilt at most once a day to keep it current. If one source fails, the grid shows the others; if nothing loads, it's left out (or, during the daily rebuild, yesterday's page stays up).

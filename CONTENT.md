@@ -40,6 +40,7 @@ This guide goes through `site.ts` from top to bottom. For each field it says wha
 5. **Some labels get their arrows added for you:** project links, social links, the hero buttons and the Resume button in the menu. Don't type arrows into those. Other labels, such as `path.cta`, show exactly what you type, arrows included.
 6. **Section numbers are typed by hand.** These are the `"01 — About"` labels and `hero.sheet`. If you add, remove or reorder a section, renumber them. The numbers in the menu are automatic.
 7. **Uppercase is automatic** wherever a field is marked _(caps)_: write normal case and the page sets it in capitals. The hero badge is the only exception: write it in capitals yourself.
+8. **Stick to English letters and common punctuation.** The sans and mono fonts only carry English letters, Western European accents (é, ñ, ü), punctuation such as – — … · ’ “ ”, € ₹ ™, and the arrows ← ↑ → ↓ ↗. Anything else, such as another alphabet or an emoji, shows in a different font. To allow a new character, add it to the list in `scripts/subset-fonts.sh` and run the script (see the README).
 
 ---
 

@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content/site";
 import { ThemeProvider } from "@/components/theme";
@@ -9,7 +7,23 @@ import { Motion } from "@/components/motion";
 import { Cursor } from "@/components/cursor";
 import "./globals.css";
 
-// Fonts are self-hosted from npm, so the site never waits on Google Fonts.
+// Fonts are self-hosted, so the site never waits on Google Fonts. Geist and Geist Mono are
+// cut down to the characters the site uses (scripts/subset-fonts.sh), less than half their
+// full size; the options are the ones the geist package sets.
+const geistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
+  weight: "100 900",
+  variable: "--font-geist-sans",
+});
+
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
+  weight: "100 900",
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", "DejaVu Sans Mono", "Courier New", "monospace"],
+});
+
 // Fraunces is the variable italic, so the hero's last name can change weight under the cursor.
 const fraunces = localFont({
   src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2",
@@ -54,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${fraunces.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}>
       <body>
         <ThemeProvider>
           <a

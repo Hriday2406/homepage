@@ -56,13 +56,12 @@ export function Motion() {
     const ctx = gsap.context(() => run([hero, headings, words, reveals, lines, curves, counters, grids, backdrops, timeline, marquee]));
     run([magnetic, fills]);
 
-    // Fonts and images change heights, so measure the triggers again once they're in.
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
-    window.addEventListener("load", refresh);
+    // Fonts change heights, so measure the triggers again once they're in. ScrollTrigger
+    // measures them again by itself at window load, after the images, so that isn't repeated
+    // here: every refresh measures every trigger, and on a phone that's a long pause.
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
-      window.removeEventListener("load", refresh);
       ctx.revert();
       cleanups.forEach((fn) => fn());
       gsap.ticker.remove(tick);
