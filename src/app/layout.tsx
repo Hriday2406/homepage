@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { site } from "@/content/site";
 import { ThemeProvider } from "@/components/theme";
 import { Motion } from "@/components/motion";
@@ -82,6 +83,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Cursor />
         </ThemeProvider>
         <Analytics />
+        {/* Loading speed as real visitors get it (LCP, INP, CLS), in Vercel → Speed Insights */}
+        <SpeedInsights />
       </body>
     </html>
   );

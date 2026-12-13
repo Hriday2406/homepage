@@ -27,7 +27,7 @@ The contributions grid in About reads `GITHUB_TOKEN` from a `.env` file at the r
 | Text roll (`<Roll>`) and curved section edge (`<Curve>`) | `src/components/ui.tsx` |
 | Springs and the frame loop behind the cursor, magnetic pull and project preview | `src/lib/spring.ts` |
 | Colours for both themes, fonts, keyframes | `src/app/globals.css` |
-| Metadata, fonts, analytics | `src/app/layout.tsx` |
+| Metadata, fonts, analytics and Speed Insights | `src/app/layout.tsx` |
 | Link preview image, drawn from `site.ts` at build time | `src/app/opengraph-image.tsx` |
 | `/resume` redirect | `next.config.ts` (uses `site.resumeUrl`) |
 
