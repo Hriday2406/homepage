@@ -558,10 +558,15 @@
 [data-playing] [data-contrib-hint] {
   visibility: hidden;
 }
-/* On touch screens the hint is the button that starts the game, so the row waits for it */
+/* On touch screens the hint is the button that starts the game (snake/trigger.tsx), which only
+   arrives once JavaScript has loaded. The row keeps the button's room until then, so nothing
+   below it jumps, and the scroll effects aren't measured against a page that then moves. */
 @media not all and (hover: hover) and (pointer: fine) {
+  [data-contrib-hint] {
+    min-height: 44px;
+  }
   [data-contrib-hint]:not(:has(button)) {
-    display: none;
+    visibility: hidden;
   }
 }
 
