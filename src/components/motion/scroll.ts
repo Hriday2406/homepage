@@ -1,4 +1,5 @@
-// Scroll-driven reveals, switched on by data attributes in the markup.
+// Scroll-driven reveals, switched on by data attributes in the markup. Each setup yields
+// after every element it sets up, so Motion can spread the work out (Setup in index.tsx).
 
 import { all, finePointer, gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { curvePath, edgePath } from "@/components/ui";
@@ -7,8 +8,8 @@ import { curvePath, edgePath } from "@/components/ui";
  * data-split: a heading's letters come up into place from just below their word, which
  * clips them on the way (.split-word in globals.css).
  */
-export function headings() {
-  all("[data-split]").forEach((el) => {
+export function* headings() {
+  for (const el of all("[data-split]")) {
     const split = SplitText.create(el, { type: "words,chars", tag: "span", wordsClass: "split-word" });
     gsap.from(split.chars, {
       yPercent: 130,
@@ -19,10 +20,11 @@ export function headings() {
       // Back to plain text once it has landed, so kerning and the clipping are gone.
       onComplete: () => split.revert(),
     });
-  });
+    yield;
+  }
 
   // data-line: the short accent rule under a heading wipes in from the left.
-  all("[data-line]").forEach((el) => {
+  for (const el of all("[data-line]")) {
     gsap.fromTo(
       el,
       { clipPath: "inset(0% 100% 0% 0%)" },
@@ -33,12 +35,13 @@ export function headings() {
         scrollTrigger: { trigger: el, start: "top 90%", once: true },
       },
     );
-  });
+    yield;
+  }
 }
 
 /** data-words: a paragraph brightens word by word as it scrolls up the screen. */
-export function words() {
-  all("[data-words]").forEach((el) => {
+export function* words() {
+  for (const el of all("[data-words]")) {
     const split = SplitText.create(el, { type: "words", tag: "span", aria: "none" });
     gsap.fromTo(
       split.words,
@@ -50,13 +53,14 @@ export function words() {
         scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
       },
     );
-  });
+    yield;
+  }
 }
 
 /** data-reveal: fades and rises into view. data-stagger: its children do, one after another. */
-export function reveals() {
+export function* reveals() {
   const rise = finePointer() ? 32 : 20;
-  all("[data-reveal]").forEach((el) => {
+  for (const el of all("[data-reveal]")) {
     gsap.from(el, {
       y: rise,
       autoAlpha: 0,
@@ -64,9 +68,10 @@ export function reveals() {
       ease: "expo.out",
       scrollTrigger: { trigger: el, start: "top 88%", once: true },
     });
-  });
+    yield;
+  }
 
-  all("[data-stagger]").forEach((el) => {
+  for (const el of all("[data-stagger]")) {
     gsap.from(el.children, {
       y: rise * 0.75,
       autoAlpha: 0,
@@ -75,15 +80,16 @@ export function reveals() {
       stagger: 0.06,
       scrollTrigger: { trigger: el, start: "top 88%", once: true },
     });
-  });
+    yield;
+  }
 }
 
 /**
  * data-draw: a vertical line that draws itself as you scroll. It's unmasked with
  * clip-path rather than scaled, so ScrollTrigger measures the line's real size.
  */
-export function lines() {
-  all("[data-draw]").forEach((el) => {
+export function* lines() {
+  for (const el of all("[data-draw]")) {
     gsap.fromTo(
       el,
       { clipPath: "inset(0% 0% 100% 0%)" },
@@ -93,14 +99,15 @@ export function lines() {
         scrollTrigger: { trigger: el, start: "top 75%", end: "bottom 65%", scrub: true },
       },
     );
-  });
+    yield;
+  }
 }
 
 /**
  * data-curve: the bulge at the bottom of a section (<Curve>, an SVG path) shrinks to a
  * straight edge as it scrolls past.
  */
-export function curves() {
+export function* curves() {
   const paths = all<SVGPathElement>("path[data-curve]");
   // How far it flattens, as a share of its full depth: it stays visibly curved throughout.
   const FLATTEST = 40;
@@ -108,7 +115,8 @@ export function curves() {
     path.setAttribute("d", curvePath(depth));
     path.parentElement?.querySelector("[data-curve-edge]")?.setAttribute("d", edgePath(depth));
   };
-  paths.forEach((path) => {
+  yield () => paths.forEach((path) => draw(path, 100));
+  for (const path of paths) {
     const depth = { v: 100 };
     gsap.to(depth, {
       v: FLATTEST,
@@ -116,8 +124,8 @@ export function curves() {
       scrollTrigger: { trigger: path.closest("svg"), start: "top bottom", end: "bottom top", scrub: true },
       onUpdate: () => draw(path, depth.v),
     });
-  });
-  return () => paths.forEach((path) => draw(path, 100));
+    yield;
+  }
 }
 
 /** A number with commas and decimals allowed, and anything before or after it: "~2,300", "10+", "4.5". */
@@ -128,12 +136,16 @@ const COUNT = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/;
  * separators and as many decimal places as it was written with. Text around it ("~", "+")
  * stays put. A value with no number in it, or more than one, is left as it is.
  */
-export function counters() {
+export function* counters() {
   const els = all("[data-count]");
   const texts = els.map((el) => el.textContent);
-  els.forEach((el) => {
+  yield () =>
+    els.forEach((el, i) => {
+      el.textContent = texts[i];
+    });
+  for (const el of els) {
     const match = COUNT.exec(el.dataset.count ?? "");
-    if (!match) return;
+    if (!match) continue;
     const [, before, digits, after] = match;
     const end = Number(digits.replaceAll(",", ""));
     const places = digits.split(".")[1]?.length ?? 0;
@@ -150,11 +162,8 @@ export function counters() {
         el.textContent = show(n.v);
       },
     });
-  });
-  return () =>
-    els.forEach((el, i) => {
-      el.textContent = texts[i];
-    });
+    yield;
+  }
 }
 
 /** How long the contributions grid's wave takes to cross from the first square to today's, in seconds. */
@@ -167,9 +176,14 @@ const GRID_WAVE_S = 1.1;
  * does the animating (globals.css): this holds the grid back with data-hidden, gives each
  * square and month label its delay (--d), and lets go with data-revealing.
  */
-export function grids() {
+export function* grids() {
   const roots = all("[data-contrib]");
-  roots.forEach((root) => {
+  yield () =>
+    roots.forEach((root) => {
+      root.removeAttribute("data-hidden");
+      root.removeAttribute("data-revealing");
+    });
+  for (const root of roots) {
     root.setAttribute("data-hidden", "");
     ScrollTrigger.create({
       trigger: root.querySelector("[data-grid]"),
@@ -196,21 +210,17 @@ export function grids() {
         gsap.delayedCall(GRID_WAVE_S + 1.2, () => root.removeAttribute("data-revealing"));
       },
     });
-  });
-  return () =>
-    roots.forEach((root) => {
-      root.removeAttribute("data-hidden");
-      root.removeAttribute("data-revealing");
-    });
+    yield;
+  }
 }
 
 /**
  * The timeline: each entry's card slides in from its side, its connector draws
  * out from the line and its dot pops in.
  */
-export function timeline() {
+export function* timeline() {
   const wide = window.matchMedia("(min-width: 1024px)").matches;
-  all("[data-tl-row]").forEach((row) => {
+  for (const row of all("[data-tl-row]")) {
     // Cards come in from their own side on desktop; on phones they all sit right of
     // the line, so they come in from the line rather than from off the screen.
     const side = wide ? (row.dataset.side === "left" ? -1 : 1) : -0.6;
@@ -224,5 +234,6 @@ export function timeline() {
     if (connector) tl.from(connector, { scaleX: 0, duration: 0.55, ease: "power3.out" }, 0.1);
     if (dot) tl.from(dot, { scale: 0, duration: 0.45, ease: "back.out(2.5)" }, 0.18);
     if (year) tl.from(year, { autoAlpha: 0, y: 8, duration: 0.5, ease: "power3.out" }, 0.25);
-  });
+    yield;
+  }
 }

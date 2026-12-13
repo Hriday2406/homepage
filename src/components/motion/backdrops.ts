@@ -11,8 +11,8 @@ import { all, gsap } from "@/lib/gsap";
 
 const sectionOf = (el: HTMLElement) => el.closest<HTMLElement>("section, footer") ?? el;
 
-export function backdrops() {
-  all("[data-parallax]").forEach((el) => {
+export function* backdrops() {
+  for (const el of all("[data-parallax]")) {
     const share = Number(el.dataset.parallax) || 0.15;
     const trigger = sectionOf(el);
     // Half the drift either side of where it rests, so it's in place halfway through.
@@ -26,12 +26,13 @@ export function backdrops() {
         scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
       },
     );
-  });
+    yield;
+  }
 
-  all("[data-ruler]").forEach((el) => {
+  for (const el of all("[data-ruler]")) {
     const fill = el.querySelector<HTMLElement>("[data-ruler-fill]");
     const ticks = Array.from(el.querySelectorAll<HTMLElement>("[data-tick]"));
-    if (!fill) return;
+    if (!fill) continue;
     const last = Math.max(1, ticks.length - 1);
     gsap.fromTo(
       fill,
@@ -48,9 +49,10 @@ export function backdrops() {
         },
       },
     );
-  });
+    yield;
+  }
 
-  all("[data-spin]").forEach((el) => {
+  for (const el of all("[data-spin]")) {
     gsap.fromTo(
       el,
       { rotation: 0 },
@@ -60,9 +62,10 @@ export function backdrops() {
         scrollTrigger: { trigger: sectionOf(el), start: "top bottom", end: "bottom top", scrub: true },
       },
     );
-  });
+    yield;
+  }
 
-  all("[data-rings]").forEach((el) => {
+  for (const el of all("[data-rings]")) {
     gsap.from(el.querySelectorAll("circle"), {
       strokeDashoffset: 1,
       duration: 1.6,
@@ -70,5 +73,6 @@ export function backdrops() {
       stagger: 0.12,
       scrollTrigger: { trigger: sectionOf(el), start: "top 70%", once: true },
     });
-  });
+    yield;
+  }
 }

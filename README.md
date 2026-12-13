@@ -73,3 +73,5 @@ Most effects are switched on with an attribute in the markup and run by `src/com
 | `data-cursor="View"` | The custom cursor grows and shows that label |
 
 The hero intro is plain CSS (`.hero-char`, `.hero-line`, `.rise` in `globals.css`), so it plays before JavaScript loads. The hero stays pinned while About slides over it, the header slides away and the floating menu button takes over. The cursor and magnetic effects only run with a mouse or trackpad. Everything turns off when the visitor's system asks for reduced motion.
+
+The scroll effects are set up a few elements at a time, with breaks for the browser in between, so a phone can still respond while the page loads (`SLICE_MS` in `motion/index.tsx`). A new effect that works through a list of elements should do the same: write it as a generator (`function*`) and `yield` after each element, like the ones in `motion/scroll.ts`.

@@ -88,9 +88,6 @@ function band(track: HTMLElement): Cleanup | undefined {
   };
 }
 
-export function marquee(): Cleanup {
-  const cleanups = all("[data-marquee]")
-    .map(band)
-    .filter((fn) => fn !== undefined);
-  return () => cleanups.forEach((fn) => fn());
+export function* marquee() {
+  for (const track of all("[data-marquee]")) yield band(track);
 }
