@@ -45,7 +45,8 @@ export function Trigger({ cell, label, cursor, copy }: Props) {
   );
 }
 
-/** The touch screens' button under the grid: it starts the game on today's cell. */
+/** The touch screens' button under the grid: it starts the game on today's cell. Filled like
+ *  the intro's Start button, with the timeline dot's pulse, so it reads as the thing to press. */
 export function TouchPlay({ text, copy }: { text: string; copy: GameCopy }) {
   if (!useHydrated()) return null;
   return (
@@ -55,7 +56,7 @@ export function TouchPlay({ text, copy }: { text: string; copy: GameCopy }) {
         const today = e.currentTarget.closest("[data-contrib]")?.querySelector<HTMLElement>(".contrib-play");
         if (today) start(today, copy, e.currentTarget);
       }}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ln px-4 font-mono text-[12px] tracking-[0.04em] text-act mouse:hidden"
+      className="pulse inline-flex min-h-11 items-center gap-2 rounded-full bg-ac px-5 font-mono text-[13px] tracking-[0.1em] text-on uppercase transition-[scale] duration-150 active:scale-95 mouse:hidden"
     >
       <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
         <path d="M2 1.2v7.6a.6.6 0 0 0 .9.5l6.2-3.8a.6.6 0 0 0 0-1L2.9.7a.6.6 0 0 0-.9.5Z" />
