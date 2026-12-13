@@ -65,7 +65,7 @@ export const site = {
   seo: {
     title: "Hriday Budhiraja · Full-stack engineer shipping AI systems",
     description:
-      "Tech Lead at retailone.ai in Noida, India. I build production AI systems, like a mall concierge live at 10 malls, and the apps and platforms around them.",
+      "Tech Lead at retailone.ai in Noida, India. I build production AI systems, like a mall concierge live at multiple malls and open markets, and the apps and platforms around them.",
   },
 
   // The note shows beside each entry in the open menu; {n} becomes that section's count.
@@ -94,7 +94,7 @@ export const site = {
     label: "01 — About",
     heading: "AI that behaves the *same way twice.*",
     paragraphs: [
-      "I'm Tech Lead at retailone.ai in Noida, India, where I lead engineering across our AI systems, the mobile app and the backend. Eva, the concierge I architected, answers over 12,500 shopper questions a month across 10 malls.",
+      "I'm Tech Lead at retailone.ai in Noida, India, where I lead engineering across our AI systems, the mobile app and the backend. Eva, the concierge I architected, answers over 12,500 shopper questions a month across multiple malls and open markets.",
       "I joined as an intern in March 2025 and was Tech Lead ten months later. I taught myself to code through The Odin Project, alongside a B.Tech in computer science.",
       "In AI work, I keep the model's job small. Anything that can be decided in code is decided before the model runs, and the prompt stays short enough to read top to bottom.",
     ],
@@ -215,7 +215,7 @@ export const site = {
     label: "03 — retailone.ai",
     heading: "Built in *production.*",
     intro:
-      "retailone.ai builds AI for malls and the shops inside them, and its concierge, Eva, is live at 10 M3M malls. This is what I've built and led there.",
+      "retailone.ai builds AI for malls and the shops inside them, and its concierge, Eva, is live at multiple malls and open markets. This is what I've built and led there.",
     // The third number is worked out from the areas below, so it stays correct as you edit.
     stats: [
       { value: "10", unit: "mo", label: "Intern to Tech Lead" },
@@ -234,7 +234,7 @@ export const site = {
           {
             title: "Eva, the AI concierge",
             detail:
-              "Answers 12,500+ shopper questions a month across 10 malls, in the shopper's own language.",
+              "Answers 12,500+ shopper questions a month across multiple malls and open markets, in the shopper's own language.",
           },
           {
             title: "Conversational shopping UI",
