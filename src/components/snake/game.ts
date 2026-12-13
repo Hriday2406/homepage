@@ -4,6 +4,9 @@
 /** Tuning: change these by hand after playing. */
 export const DURATION_S = 45;
 export const CELLS_PER_S = 6.5;
+/** The same two on phones, whose board is half as wide (the last 26 weeks). */
+export const PHONE_DURATION_S = 45;
+export const PHONE_CELLS_PER_S = 6.5;
 export const BITE_PENALTY_S = 2;
 export const START_LENGTH = 3;
 /** Turns pressed faster than the snake moves wait their turn, up to this many. */

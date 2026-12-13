@@ -141,16 +141,37 @@ export const site = {
         github: "GitHub, personal and work combined",
         gitlab: "GitLab, work only",
       },
-      // Under today's square, for visitors with a mouse or trackpad.
+      // Under today's square: a line for visitors with a mouse or trackpad, a button on touch screens.
       hint: "click today's square for a game of snake",
-      // The card shown on hovering a day with any activity: its date and total.
+      hintTouch: "play snake on this grid",
+      // The card shown on hovering, or tapping, a day with any activity: its date and total.
       tip: { total: "{n} contributions", one: "1 contribution" },
       game: {
-        label: "Play a {s}-second game of snake on this grid",
+        label: "Play snake on this grid",
         // The custom cursor's word over today's square.
         cursor: "Play",
+        // The card above the grid before a game starts. {s} is the game's length and {bite}
+        // the seconds a bite costs. Key caps go before `steer` and `stop`.
+        intro: {
+          title: "Snake · {s} seconds",
+          line: "Eat my commit history.",
+          rules: [
+            "Each square is a day. Eat it for its contributions.",
+            "Bite your own tail and you lose {bite} seconds.",
+            "The edges wrap round. Nothing can kill you.",
+          ],
+          steer: "or WASD to steer",
+          stop: "to stop",
+          start: "Start",
+          orKeys: "or press any arrow",
+          orPad: "or tap a direction below",
+          cancel: "Not now",
+        },
+        // The touch pad under the grid during a game.
+        pad: { up: "Up", down: "Down", left: "Left", right: "Right", stop: "Stop" },
         started: "Game started. Arrow keys to move, Escape to end.",
         status: "{time} · {n} eaten · esc to stop",
+        statusTouch: "{time} · {n} eaten",
         bite: "circular dependency −{s}s",
         regrow: "git revert in progress…",
         // The end card: its small title, and the visitor's best when this game didn't beat it.

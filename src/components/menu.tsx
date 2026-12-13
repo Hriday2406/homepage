@@ -217,8 +217,10 @@ export function Menu() {
 
   return (
     <>
+      {/* data-menu-spot: hidden while the snake game is on (globals.css) */}
       <div
         ref={wrapRef}
+        data-menu-spot
         className={`${spot} z-40 transition-[scale,opacity,visibility] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:invisible lg:scale-0 lg:opacity-0 lg:data-shown:visible lg:data-shown:scale-100 lg:data-shown:opacity-100`}
       >
         <button
