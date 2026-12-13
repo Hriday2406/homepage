@@ -345,11 +345,18 @@
      (the 6 and 3 below set how fast it comes and goes), so an accent wave runs through the
      paragraph at the edge of what's been read. The accent only shows once the word is fully
      opaque, where it meets contrast too. Without --lit (no JavaScript, reduced motion) the
-     word is simply lit. */
+     word is simply lit.
+     The text's own colour comes first in the color-mix(): for browsers without color-mix()
+     the CSS minifier adds a fallback of its first colour, so they keep the text's colour
+     rather than leaving every word accent-coloured. */
   .lit-word {
     --l: var(--lit, 1);
     opacity: calc(var(--words-dim) + (1 - var(--words-dim)) * min(1, var(--l) * 2));
-    color: color-mix(in oklab, var(--act) calc(clamp(0, min((var(--l) - 0.5) * 6, (1 - var(--l)) * 3), 1) * 100%), currentColor);
+    color: color-mix(
+      in oklab,
+      currentColor calc((1 - clamp(0, min((var(--l) - 0.5) * 6, (1 - var(--l)) * 3), 1)) * 100%),
+      var(--act)
+    );
   }
 }
 
