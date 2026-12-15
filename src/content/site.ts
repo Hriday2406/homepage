@@ -449,6 +449,8 @@ export const site = {
     "Video + image pipeline",
     "No-code site builder",
     "SEO pre-rendering",
+    "Server-side rendering",
+    "Static site generation",
     "Push notifications",
     "AI-assisted development",
   ],
