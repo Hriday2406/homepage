@@ -7,6 +7,7 @@
 import {
   siCapacitor,
   siCss,
+  siElectron,
   siExpress,
   siGit,
   siGithub,
@@ -43,6 +44,7 @@ export const stack: StackItem[] = [
   item(siNodedotjs),
   item(siIonic),
   item(siCapacitor),
+  item(siElectron),
   item(siPostgresql),
   item(siMongodb),
   item(siRedis),
