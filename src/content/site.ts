@@ -36,7 +36,7 @@ export type Project = {
 export const site = {
   name: { first: "Hriday", last: "Budhiraja" },
   url: "https://hriday.dev",
-  email: "hriday2602@gmail.com",
+  email: "hello@hriday.dev",
   // Where you are, what you do now, where you studied and what you work on. Not shown as text:
   // search engines read these from the page's structured data (the Person schema in page.tsx).
   // Update them when you change jobs.
